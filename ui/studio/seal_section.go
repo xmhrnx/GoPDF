@@ -2,9 +2,9 @@ package studio
 
 import (
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/dropdown"
-	"github.com/xmhrnx/giode/components/input"
-	"github.com/xmhrnx/giode/components/toggle"
+	"github.com/xmhrnx/giode/ui/components/dropdown"
+	"github.com/xmhrnx/giode/ui/components/input"
+	"github.com/xmhrnx/giode/ui/components/toggle"
 
 	"gopdf/internal/annot"
 	"gopdf/ui/components"

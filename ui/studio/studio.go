@@ -7,8 +7,8 @@ import (
 	"net/url"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/toaster"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/ui/components/toaster"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 
 	"gopdf/internal/annot"
 	"gopdf/internal/editor"
@@ -106,7 +106,7 @@ func (s *Studio) OnFileDrag(d giode.FileDrag) {
 	s.dragOver = d.Kind == giode.FileDragEnter || d.Kind == giode.FileDragOver
 }
 
-// OnClose runs when the title bar's close button is pressed; it keeps the
+// OnClose runs when the user asks to close the window; it keeps the
 // window open while documents have unsaved changes, and asks about each.
 func (s *Studio) OnClose() bool {
 	if !s.anyDirty() {

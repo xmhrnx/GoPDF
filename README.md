@@ -1,8 +1,8 @@
 # GoPDF
 
 A fast, native PDF editor built with [Giode](https://github.com/xmhrnx/giode) (Go on Gio, GPU
-rendered, no web view). It runs in a custom frameless window with its own title bar, menus
-and window buttons.
+rendered, no web view). It uses the native window frame, tinted to match the app's
+theme, and opens each document in its own tab.
 
 Website: <https://xmhrnx.github.io/GoPDF/> (source in `site/`).
 
@@ -60,6 +60,13 @@ giode run
 giode build linux
 ```
 
+The Windows setup program (NSIS) carries the GoPDF welcome and header images from
+`assets/installer/`:
+
+```bash
+giode build windows installer
+```
+
 You can pass a file on the command line (`gopdf report.pdf`).
 
 ### Windows
@@ -102,7 +109,6 @@ internal/            the app's logic, with no UI imports and its own tests
 ui/
   theme/             palettes, tokens, text styles, fonts, icons
   components/        reusable widgets (tool button, swatch, dialog frame, ...)
-  platform/          title bar style per OS (build tags)
   studio/            the app: one view per file, plus the actions they run
 ```
 

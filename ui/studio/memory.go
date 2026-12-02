@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/settings"
+	"github.com/xmhrnx/giode/system/settings"
 
 	"gopdf/internal/annot"
 	"gopdf/internal/prefs"

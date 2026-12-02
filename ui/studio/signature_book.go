@@ -2,7 +2,7 @@ package studio
 
 import (
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/settings"
+	"github.com/xmhrnx/giode/system/settings"
 
 	"gopdf/internal/signature"
 )

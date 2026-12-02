@@ -9,8 +9,9 @@ import (
 	"strings"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/dialog"
-	"github.com/xmhrnx/giode/components/input"
+	"github.com/xmhrnx/giode/system/files"
+	"github.com/xmhrnx/giode/ui/components/dialog"
+	"github.com/xmhrnx/giode/ui/components/input"
 
 	"gopdf/internal/editor"
 	"gopdf/ui/components"
@@ -53,7 +54,7 @@ func (d *splitDialog) submit() {
 	snap, base := d.s.doc.Snapshot(), baseName(d.s.doc.Name)
 	var written int
 	d.s.runBackground("Splitting", func() error {
-		dir, err := d.s.win.PickFolder(context.Background(), giode.FolderOptions{Title: "Where should the parts go?"})
+		dir, err := files.PickFolder(context.Background(), d.s.win, files.FolderOptions{Title: "Where should the parts go?"})
 		if err != nil {
 			return err
 		}

@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/input"
+	"github.com/xmhrnx/giode/ui/components/input"
 
 	"gopdf/internal/pdf"
 	"gopdf/ui/components"

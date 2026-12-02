@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 
 	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/system/files"
 
 	"gopdf/internal/editor"
 )
@@ -40,7 +41,7 @@ func (s *Studio) saveAsThen(then func()) {
 	s.prepareSave(func() {
 		name := s.doc.Name
 		s.writeDocument(func(data []byte) (string, error) {
-			w, err := s.win.SaveFile(context.Background(), name)
+			w, err := files.Save(context.Background(), s.win, name)
 			if err != nil {
 				return "", err
 			}
@@ -96,7 +97,6 @@ func (s *Studio) writeDocument(put func([]byte) (string, error), then func()) {
 		if path != "" {
 			s.recents.add(s, path, snap.Doc.PageCount())
 		}
-		s.win.SetTitle(s.doc.Name + " — GoPDF")
 		s.toasts.Show(giode.ToastSuccess, "Saved "+s.doc.Name)
 		if sealed {
 			// Show the signed file as it now is: sealed, with its
@@ -123,7 +123,7 @@ func (s *Studio) exportFile(label, name string, produce func() ([]byte, error)) 
 		if err != nil {
 			return err
 		}
-		w, err := s.win.SaveFile(context.Background(), name)
+		w, err := files.Save(context.Background(), s.win, name)
 		if err != nil {
 			return err
 		}

@@ -5,9 +5,10 @@ import (
 	"io"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/dialog"
-	"github.com/xmhrnx/giode/components/input"
-	"github.com/xmhrnx/giode/components/segmented"
+	"github.com/xmhrnx/giode/system/files"
+	"github.com/xmhrnx/giode/ui/components/dialog"
+	"github.com/xmhrnx/giode/ui/components/input"
+	"github.com/xmhrnx/giode/ui/components/segmented"
 
 	"gopdf/internal/digitalid"
 	"gopdf/ui/components"
@@ -69,7 +70,7 @@ func (d *digitalIDsDialog) show(then func(digitalid.Info)) {
 
 func (d *digitalIDsDialog) pickFile() {
 	go func() {
-		files, err := d.s.win.PickFiles(context.Background(), giode.PickOptions{Types: []string{"p12", "pfx"}})
+		files, err := files.Pick(context.Background(), d.s.win, files.PickOptions{Types: []string{"p12", "pfx"}})
 		if err != nil || len(files) == 0 {
 			if err != nil {
 				d.s.win.Post(func() { d.s.showError(err) })

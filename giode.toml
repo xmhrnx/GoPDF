@@ -48,7 +48,15 @@ arch = "amd64"
 
 [windows.installer]
 # per_machine = true         # install for all users into Program Files (asks for admin)
-# desktop_shortcut = true
+desktop_shortcut = true
+choose_shortcuts = true      # a page to tick the Start menu and desktop shortcuts
+run_after_install = true
+welcome_image = "assets/installer/welcome.png"   # 164x314, left of the welcome and finish pages
+header_image = "assets/installer/header.png"     # 150x57, top right of the other pages
+welcome_title = "Welcome to GoPDF"
+welcome_text = "This installs GoPDF, a fast, native PDF editor.\n\nAnnotate, sign, organize, merge, split and protect your PDFs."
+finish_title = "GoPDF is ready"
+finish_text = "Open it from the Start menu, or double-click any PDF."
 # license = "assets/license.txt"
 
 # The Microsoft Store package (giode build msix). The Store signs it.

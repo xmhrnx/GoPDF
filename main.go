@@ -41,19 +41,27 @@ func main() {
 	}
 	app := studio.New(logo, scripts)
 	win := giode.New(giode.Config{
-		Title:      "GoPDF",
-		Font:       theme.UIFont,
-		Size:       image.Pt(1360, 860),
-		MinSize:    image.Pt(900, 560),
-		Resizable:  true,
-		Frameless:  true,
-		Center:     true,
+		Title:     "GoPDF",
+		Font:      theme.UIFont,
+		Size:      image.Pt(1360, 860),
+		MinSize:   image.Pt(900, 560),
+		Resizable: true,
+		Center:    true,
+		NativeFrame: giode.NativeFrame{
+			Appearance: giode.FrameAppearanceTheme, // light or dark with the app
+			TitleBar:   theme.Surface,
+			TitleText:  theme.TextColor,
+			Border:     theme.Border,
+			Corners:    giode.FrameCornersRound,
+		},
 		Background: "theme.background",
 		Icon:       assets.AppIcon,
 		OnFileDrop: app.OnFileDrop,
 		OnFileDrag: app.OnFileDrag,
 		OnOpenURL:  app.OnOpenURL,
-		OnReady:    func() { app.OpenFiles(os.Args[1:]) },
+		// The window's close button, Alt+F4 and Cmd+W ask about unsaved work.
+		OnCloseRequest: app.OnClose,
+		OnReady:        func() { app.OpenFiles(os.Args[1:]) },
 	})
 	app.Attach(win)
 	if err := win.Run(app.View); err != nil {

@@ -2,7 +2,7 @@ package studio
 
 import (
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 
 	"gopdf/ui/theme"
 )

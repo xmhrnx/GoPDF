@@ -4,8 +4,8 @@ import (
 	"io/fs"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/icon"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/ui/components/icon"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 )
 
 // RegisterIcons registers every SVG under dir in fsys by file name.

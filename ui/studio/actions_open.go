@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/system/files"
 
 	"gopdf/internal/editor"
 	"gopdf/internal/pdf"
@@ -24,7 +24,7 @@ type pendingOpen struct {
 // openDialog asks for PDFs and opens each beside the open documents.
 func (s *Studio) openDialog() {
 	go func() {
-		files, err := s.win.PickFiles(context.Background(), giode.PickOptions{Types: []string{"pdf"}, Multiple: true})
+		files, err := files.Pick(context.Background(), s.win, files.PickOptions{Types: []string{"pdf"}, Multiple: true})
 		if err != nil {
 			s.win.Post(func() { s.showError(err) })
 			return

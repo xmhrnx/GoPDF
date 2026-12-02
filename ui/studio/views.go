@@ -10,7 +10,8 @@ import (
 type views struct {
 	s *Studio
 
-	titleBar  *titleBar
+	menuRow   *menuRow
+	tabs      *docTabStrip
 	toolbar   *toolbar
 	sidebar   *sidebar
 	search    *searchPanel
@@ -43,7 +44,8 @@ func newViews(s *Studio) *views {
 	s.ui = v
 	v.pageMenu = newPageMenu(s)
 	v.search = newSearchPanel(s)
-	v.titleBar = newTitleBar(s)
+	v.menuRow = newMenuRow(s)
+	v.tabs = newDocTabStrip(s)
 	v.toolbar = newToolbar(s)
 	v.sidebar = newSidebar(s)
 	v.viewer = newViewer(s)
@@ -77,7 +79,7 @@ func (v *views) root() giode.Element {
 	} else {
 		body = v.welcome.View()
 	}
-	kids := append([]giode.Element{v.titleBar.View(), body}, v.overlays()...)
+	kids := append([]giode.Element{v.menuRow.View(), body}, v.overlays()...)
 	return giode.Stack(giode.Styles{Width: -1, Height: -1, Background: theme.Background}, kids...)
 }
 
@@ -91,6 +93,7 @@ func (v *views) workspace() giode.Element {
 		row = append(row, v.inspector.View())
 	}
 	return giode.Stack(giode.Styles{Width: -1, FlexGrow: 1},
+		v.tabs.View(),
 		v.toolbar.View(),
 		giode.Row(giode.Styles{Width: -1, FlexGrow: 1, Wrap: giode.WrapNoWrap, Align: giode.AlignStretch}, row...),
 		v.status.View(),
@@ -99,7 +102,7 @@ func (v *views) workspace() giode.Element {
 
 // overlays paint above the window and take no layout space.
 func (v *views) overlays() []giode.Element {
-	return append(v.titleBar.panels(),
+	return append(v.menuRow.panels(),
 		dropOverlay(v.s.dragOver),
 		v.pageMenu.menu,
 		v.password.dialog, v.unsaved.dialog, v.properties.dialog, v.watermark.dialog,
