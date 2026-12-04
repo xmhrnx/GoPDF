@@ -51,6 +51,12 @@ func (m *memory) setSignature(s *Studio, id string) {
 	m.save(s)
 }
 
+// setSlideSeconds remembers the slide show's auto-advance interval.
+func (m *memory) setSlideSeconds(s *Studio, secs int) {
+	m.prefs.SlideSeconds = secs
+	m.save(s)
+}
+
 // save writes the prefs shortly, once changes stop coming.
 func (m *memory) save(s *Studio) {
 	p := m.prefs

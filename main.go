@@ -60,8 +60,9 @@ func main() {
 		OnFileDrag: app.OnFileDrag,
 		OnOpenURL:  app.OnOpenURL,
 		// The window's close button, Alt+F4 and Cmd+W ask about unsaved work.
-		OnCloseRequest: app.OnClose,
-		OnReady:        func() { app.OpenFiles(os.Args[1:]) },
+		OnCloseRequest:      app.OnClose,
+		OnWindowStateChange: app.OnWindowState,
+		OnReady:             func() { app.OpenFiles(os.Args[1:]) },
 	})
 	app.Attach(win)
 	if err := win.Run(app.View); err != nil {

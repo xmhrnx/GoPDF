@@ -50,6 +50,8 @@ github.com/xdg-go/stringprep v1.0.4 h1:XLI/Ng3O1Atzq0oBs3TWm+5ZVgkq2aqdlvP9JtoZ6
 github.com/xdg-go/stringprep v1.0.4/go.mod h1:mPGuuIYwz7CmR2bT9j4GbQqutWS1zV24gijq1dTyGkM=
 github.com/xmhrnx/giode v1.0.33-alpha.1.0.20261202151401-3df05f786ee4 h1:WEcZnA5E2AwJ2e7URzVzGng9uSUwC5cDuuKntyGdmHo=
 github.com/xmhrnx/giode v1.0.33-alpha.1.0.20261202151401-3df05f786ee4/go.mod h1:H2sQubwKdux6+WuVEX1TDeR2w+uJ3wdldGIt4YFt2gU=
+github.com/xmhrnx/giode v1.0.33-alpha.1.0.20261202231811-be08316b91fe h1:9t5HMYQwy67GIDEr4xGCEmNNLjlSgq0VZxuYqOsesoE=
+github.com/xmhrnx/giode v1.0.33-alpha.1.0.20261202231811-be08316b91fe/go.mod h1:H2sQubwKdux6+WuVEX1TDeR2w+uJ3wdldGIt4YFt2gU=
 github.com/yuin/goldmark v1.4.13 h1:fVcFKWvrslecOb/tg+Cc05dkeYx540o0FuFt3nUVDoE=
 github.com/yuin/goldmark v1.4.13/go.mod h1:6yULJ656Px+3vBD8DxQVa3kxgyrAnzto9xy5taEt/CY=
 go.yaml.in/yaml/v3 v3.0.5 h1:N6y/pJk8buWs9NY5ERU2HSMfm+IuD/OtfdAnq6kESPw=

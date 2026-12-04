@@ -10,6 +10,8 @@ Website: <https://xmhrnx.github.io/GoPDF/> (source in `site/`).
 
 - **View:** continuous scrolling with lazily rendered pages, fit-width and zoom from 25 to
   400 %, page thumbnails, outline (bookmarks) and full-text search.
+- **Present:** a full-screen slide show (F5, or Shift+F5 from the current page) with the
+  markup on each slide, keyboard and click navigation, and auto-advance every 3 to 30 seconds.
 - **Annotate:** text boxes, pen, marker, area highlight, rectangle, ellipse, line, arrow and
   whiteout, with colors, stroke widths, fill and font sizes. Select markup to move it (with
   the mouse, or the arrow keys: 1 pt, 10 pt with Shift), restyle it, edit its text, copy,

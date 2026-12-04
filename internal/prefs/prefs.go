@@ -10,6 +10,7 @@ type Prefs struct {
 	Signature     string           `json:"signature"`     // ID of the signature to place
 	SignatureFont string           `json:"signatureFont"` // typeface last used for a typed signature
 	DigitalID     string           `json:"digitalId"`     // fingerprint of the digital ID last signed with
+	SlideSeconds  int              `json:"slideSeconds"`  // a slide show's auto-advance interval, 0 for the default
 }
 
 // Style is an annot.Style as stored.

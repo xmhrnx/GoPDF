@@ -43,6 +43,8 @@ func registerShortcuts(s *Studio) {
 		giode.Shortcut("Mod+-", func() { s.zoomBy(-1) }),
 		giode.Shortcut("Mod+0", s.fitWidth),
 		giode.Shortcut("Mod+1", func() { s.setZoom(1) }),
+		giode.Shortcut("F5", s.ui.unlessDialog(func() { s.startSlideshow(0) })),
+		giode.Shortcut("Shift+F5", s.ui.unlessDialog(func() { s.startSlideshow(s.view.current) })),
 		giode.Shortcut("Mod+B", s.toggleSidebar),
 		giode.Shortcut("Mod+I", s.toggleInspector),
 		giode.Shortcut("Mod+F", s.ui.search.focus),

@@ -52,6 +52,7 @@ type Studio struct {
 	drawing    *annot.Annotation
 	moving     *moveGesture
 	view       viewState
+	slides     slideshow
 	dragOver   bool
 
 	ui *views

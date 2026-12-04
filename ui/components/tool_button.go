@@ -84,5 +84,8 @@ func (b *ToolButton) content(s giode.PressState) giode.Element {
 	}, theme.Icon(b.icon, icon, fg))
 }
 
+// Hovered reports whether the pointer is over the button.
+func (b *ToolButton) Hovered() bool { return b.press.Hovered() }
+
 // SetIcon replaces the icon (a theme toggle showing sun or moon).
 func (b *ToolButton) SetIcon(icon string) { b.icon = icon }

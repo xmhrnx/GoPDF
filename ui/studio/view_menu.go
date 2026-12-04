@@ -13,6 +13,9 @@ func newViewMenu(s *Studio) *menu.Menu {
 		IconItem(theme.MenuIcon("move-horizontal"), "Fit Width", s.fitWidth).Shortcut("Mod+0").
 		Item("Actual Size", func() { s.setZoom(1) }).Shortcut("Mod+1").
 		Separator().
+		IconItem(theme.MenuIcon("presentation"), "Slide Show", func() { s.startSlideshow(0) }).Shortcut("F5").
+		Item("Slide Show from Current Page", func() { s.startSlideshow(s.view.current) }).Shortcut("Shift+F5").
+		Separator().
 		CheckItem("Sidebar", func() bool { return s.view.sidebar }, s.toggleSidebar).Shortcut("Mod+B").
 		CheckItem("Inspector", func() bool { return s.view.inspector }, s.toggleInspector).Shortcut("Mod+I").
 		Separator().

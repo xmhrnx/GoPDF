@@ -18,6 +18,7 @@ type toolbar struct {
 	redo    *components.ToolButton
 	tools   []*components.ToolButton
 	zoom    *zoomControl
+	slides  *components.ToolButton
 }
 
 func newToolbar(s *Studio) *toolbar {
@@ -31,6 +32,7 @@ func newToolbar(s *Studio) *toolbar {
 		Enabled(func() bool { return s.canEdit() && s.doc.CanUndo() })
 	t.redo = components.NewToolButton("redo-2", "Redo  ("+giode.FormatShortcut("Mod+Shift+Z")+")", s.redo).
 		Enabled(func() bool { return s.canEdit() && s.doc.CanRedo() })
+	t.slides = components.NewToolButton("presentation", "Slide show  (F5)", func() { s.startSlideshow(0) })
 	for _, d := range tools {
 		tool := d.tool
 		b := components.NewToolButton(d.icon, d.name+"  ("+d.key+")", func() { s.setTool(tool) }).
@@ -58,6 +60,7 @@ func (t *toolbar) View() giode.Element {
 	bar := giode.Row(giode.Styles{
 		Width: -1, Height: theme.ToolbarHeight, Align: giode.AlignCenter, Justify: giode.JustifySpaceBetween,
 		Wrap: giode.WrapNoWrap, Padding: giode.SymmetricInset(10, 0), Background: theme.Surface,
-	}, left, center, t.zoom.View())
+	}, left, center, giode.Row(giode.Styles{Gap: 2, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap},
+		t.zoom.View(), components.VDivider(20), t.slides.View()))
 	return giode.Stack(giode.Styles{Width: -1}, bar, components.HRule())
 }

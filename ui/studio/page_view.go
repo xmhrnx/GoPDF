@@ -54,7 +54,7 @@ func (pv *pageView) content(giode.PressState) giode.Element {
 	z := pv.s.effectiveZoom()
 	pw, ph := info.Size()
 	w, h := int(math.Round(pw*z)), int(math.Round(ph*z))
-	kids := []giode.Element{pv.image(w, h, pw, ph, z)}
+	kids := []giode.Element{pageImage(pv.s, pv.page, w, h, pw, ph, z)}
 	kids = append(kids, markupLayer(pv.s, pv.page, w, h, z))
 	kids = append(kids, textMarkup(pv.s, pv.page, z)...)
 	kids = append(kids, sealBadges(pv.s, pv.page, z)...)
@@ -65,13 +65,10 @@ func (pv *pageView) content(giode.PressState) giode.Element {
 	}, kids...)
 }
 
-func (pv *pageView) image(w, h int, pw, ph, z float64) giode.Element {
-	dpi := 72 * z * float64(giode.DisplayScale())
-	if longest := max(pw, ph) * dpi / 72; longest > maxRenderSide {
-		dpi *= maxRenderSide / longest
-	}
-	key := pagecache.Key{Version: pv.s.doc.Version(), Page: pv.page, DPI: int(math.Round(dpi/4) * 4)}
-	img, fallback, ok := pv.s.pages.Get(key)
+// pageImage is page rendered at zoom z, shown w x h dp; pw x ph is its
+// size in points.
+func pageImage(s *Studio, page, w, h int, pw, ph, z float64) giode.Element {
+	img, fallback, ok := s.pages.Get(pageKey(s, page, pw, ph, z))
 	if !ok {
 		img = fallback
 	}
@@ -80,4 +77,13 @@ func (pv *pageView) image(w, h int, pw, ph, z float64) giode.Element {
 			giode.Spinner(giode.Styles{Width: 22, Color: "#94a3b8"}))
 	}
 	return giode.Image(img, giode.Styles{Width: properties.Width(w), Height: properties.Height(h), Fit: giode.FitStretch})
+}
+
+// pageKey names page rendered at zoom z for this display.
+func pageKey(s *Studio, page int, pw, ph, z float64) pagecache.Key {
+	dpi := 72 * z * float64(giode.DisplayScale())
+	if longest := max(pw, ph) * dpi / 72; longest > maxRenderSide {
+		dpi *= maxRenderSide / longest
+	}
+	return pagecache.Key{Version: s.doc.Version(), Page: page, DPI: int(math.Round(dpi/4) * 4)}
 }

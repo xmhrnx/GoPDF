@@ -21,6 +21,11 @@ var shortcutGroups = []struct {
 	{"View", []shortcutHelp{
 		{"Mod+=", "Zoom in"}, {"Mod+-", "Zoom out"}, {"Mod+0", "Fit width"}, {"Mod+1", "Actual size"},
 		{"Mod+B", "Sidebar"}, {"Mod+I", "Inspector"}, {"Mod+F", "Search"}, {"PageDown", "Next page"}, {"PageUp", "Previous page"},
+		{"F5", "Slide show"}, {"Shift+F5", "Slide show from current page"},
+	}},
+	{"Slide show", []shortcutHelp{
+		{"Right", "Next slide"}, {"Left", "Previous slide"}, {"Home", "First slide"}, {"End", "Last slide"},
+		{"P", "Play / pause"}, {"Esc", "End slide show"},
 	}},
 	{"Pages", []shortcutHelp{
 		{"Mod+R", "Rotate clockwise"}, {"Mod+Shift+R", "Rotate counter-clockwise"}, {"Mod+Backspace", "Delete page"},

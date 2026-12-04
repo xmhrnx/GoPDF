@@ -7,7 +7,7 @@ require (
 	github.com/digitorus/pdfsign v1.0.0
 	github.com/gen2brain/go-fitz v1.28.2
 	github.com/pdfcpu/pdfcpu v0.16.4
-	github.com/xmhrnx/giode v1.0.33-alpha.1.0.20261202151401-3df05f786ee4
+	github.com/xmhrnx/giode v1.0.33-alpha.1.0.20261202231811-be08316b91fe
 	golang.org/x/image v0.47.0
 	golang.org/x/text v0.43.0
 	software.sslmate.com/src/go-pkcs12 v0.7.4

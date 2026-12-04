@@ -37,6 +37,7 @@ type views struct {
 	digitalIDs *digitalIDsDialog
 	sigDetails *signatureDetailsDialog
 	sigBanner  *signaturesBanner
+	slides     *slideView
 }
 
 func newViews(s *Studio) *views {
@@ -67,11 +68,17 @@ func newViews(s *Studio) *views {
 	v.digitalIDs = newDigitalIDsDialog(s)
 	v.sigDetails = newSignatureDetailsDialog(s)
 	v.sigBanner = newSignaturesBanner(s)
+	v.slides = newSlideView(s)
 	return v
 }
 
 // root is the whole window.
 func (v *views) root() giode.Element {
+	if v.s.slides.on && v.s.hasDoc() {
+		registerSlideShortcuts(v.s)
+		return giode.Stack(giode.Styles{Width: -1, Height: -1}, v.slides.View(), v.s.toasts)
+	}
+	v.s.slides.on = false // its document was closed
 	registerShortcuts(v.s)
 	var body giode.Element
 	if v.s.hasDoc() {
