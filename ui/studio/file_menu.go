@@ -1,7 +1,7 @@
 package studio
 
 import (
-	"github.com/xmhrnx/giode/ui/components/menu"
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
 
 	"gopdf/ui/theme"
 )

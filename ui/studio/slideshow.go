@@ -3,7 +3,7 @@ package studio
 import (
 	"time"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // slideHintDelay is how long the controls show when a slide show starts.

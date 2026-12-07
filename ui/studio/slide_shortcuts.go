@@ -1,6 +1,6 @@
 package studio
 
-import "github.com/xmhrnx/giode"
+import "github.com/xmhrnx/giode/v2"
 
 // registerSlideShortcuts installs the keys of a running slide show for
 // this frame, in place of the editor's.

@@ -1,6 +1,6 @@
 package theme
 
-import "github.com/xmhrnx/giode"
+import "github.com/xmhrnx/giode/v2"
 
 // Theme tokens and opaque tints mixed from them, computed once: Mix with
 // tokens follows light/dark switches.

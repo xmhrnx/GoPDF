@@ -4,11 +4,11 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/colorpicker"
-	"github.com/xmhrnx/giode/ui/components/numberinput"
-	"github.com/xmhrnx/giode/ui/components/segmented"
-	"github.com/xmhrnx/giode/ui/components/toggle"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/colorpicker"
+	"github.com/xmhrnx/giode/v2/ui/components/numberinput"
+	"github.com/xmhrnx/giode/v2/ui/components/segmented"
+	"github.com/xmhrnx/giode/v2/ui/components/toggle"
 
 	"gopdf/internal/annot"
 	"gopdf/ui/components"

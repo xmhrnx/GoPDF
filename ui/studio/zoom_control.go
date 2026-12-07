@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"gopdf/ui/components"
 	"gopdf/ui/theme"

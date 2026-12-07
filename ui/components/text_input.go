@@ -1,8 +1,8 @@
 package components
 
 import (
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/input"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
 
 	"gopdf/ui/theme"
 )

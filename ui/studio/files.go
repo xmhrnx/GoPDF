@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 func isPDF(path string) bool { return strings.EqualFold(filepath.Ext(path), ".pdf") }

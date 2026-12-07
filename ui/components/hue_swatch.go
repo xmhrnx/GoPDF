@@ -3,7 +3,7 @@ package components
 import (
 	"fmt"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"gopdf/ui/theme"
 )

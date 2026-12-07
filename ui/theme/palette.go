@@ -2,7 +2,7 @@
 // sizes, text styles, fonts and icons.
 package theme
 
-import "github.com/xmhrnx/giode"
+import "github.com/xmhrnx/giode/v2"
 
 // Light is the light palette: cool neutrals with an indigo accent.
 var Light = giode.Palette{

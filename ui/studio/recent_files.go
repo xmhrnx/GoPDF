@@ -3,8 +3,8 @@ package studio
 import (
 	"time"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/system/settings"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/system/settings"
 
 	"gopdf/internal/recent"
 )

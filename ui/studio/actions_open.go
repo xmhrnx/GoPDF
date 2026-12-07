@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/xmhrnx/giode/system/files"
+	"github.com/xmhrnx/giode/v2/system/files"
 
 	"gopdf/internal/editor"
 	"gopdf/internal/pdf"

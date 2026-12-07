@@ -3,9 +3,9 @@ package theme
 import (
 	"io/fs"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/icon"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/icon"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // RegisterIcons registers every SVG under dir in fsys by file name.

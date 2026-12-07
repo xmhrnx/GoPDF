@@ -1,8 +1,8 @@
 package studio
 
 import (
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/dialog"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/dialog"
 
 	"gopdf/ui/components"
 	"gopdf/ui/theme"

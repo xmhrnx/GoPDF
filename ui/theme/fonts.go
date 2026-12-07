@@ -4,7 +4,7 @@ import (
 	"io/fs"
 	"path"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // UIFont is the interface's typeface; main passes it as Config.Font, so

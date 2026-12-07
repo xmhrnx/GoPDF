@@ -5,8 +5,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/system/settings"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/system/settings"
 
 	"gopdf/internal/annot"
 	"gopdf/internal/prefs"

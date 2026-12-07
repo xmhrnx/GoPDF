@@ -4,7 +4,7 @@ import (
 	"io/fs"
 	"path"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // ScriptFont is a handwriting typeface offered for typed signatures.
