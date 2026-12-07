@@ -11,6 +11,7 @@ type Prefs struct {
 	SignatureFont string           `json:"signatureFont"` // typeface last used for a typed signature
 	DigitalID     string           `json:"digitalId"`     // fingerprint of the digital ID last signed with
 	SlideSeconds  int              `json:"slideSeconds"`  // a slide show's auto-advance interval, 0 for the default
+	MCPOff        bool             `json:"mcpOff"`        // no MCP server for AI agents (it runs by default)
 }
 
 // Style is an annot.Style as stored.

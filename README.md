@@ -10,6 +10,9 @@ Website: <https://xmhrnx.github.io/GoPDF/> (source in `site/`).
 
 - **View:** continuous scrolling with lazily rendered pages, fit-width and zoom from 25 to
   400 %, page thumbnails, outline (bookmarks) and full-text search.
+- **AI agents:** an [MCP](https://modelcontextprotocol.io) server on
+  `http://127.0.0.1:7600/mcp` lets agents see and drive the app. Tools → Allow AI Agents
+  turns it off; the choice applies from the next launch.
 - **Present:** a full-screen slide show (F5, or Shift+F5 from the current page) with the
   markup on each slide, keyboard and click navigation, and auto-advance every 3 to 30 seconds.
 - **Annotate:** text boxes, pen, marker, area highlight, rectangle, ellipse, line, arrow and

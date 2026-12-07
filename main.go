@@ -63,6 +63,10 @@ func main() {
 		OnCloseRequest:      app.OnClose,
 		OnWindowStateChange: app.OnWindowState,
 		OnReady:             func() { app.OpenFiles(os.Args[1:]) },
+		// The MCP server lets AI agents see and drive the app on this
+		// computer; Tools → Allow AI Agents turns it off.
+		MCP:        studio.MCPEnabled(),
+		MCPOptions: giode.MCPOptions{Name: "GoPDF"},
 	})
 	app.Attach(win)
 	if err := win.Run(app.View); err != nil {

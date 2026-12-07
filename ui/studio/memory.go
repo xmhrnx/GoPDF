@@ -57,6 +57,12 @@ func (m *memory) setSlideSeconds(s *Studio, secs int) {
 	m.save(s)
 }
 
+// setMCP remembers whether the next launch runs the MCP server.
+func (m *memory) setMCP(s *Studio, on bool) {
+	m.prefs.MCPOff = !on
+	m.save(s)
+}
+
 // save writes the prefs shortly, once changes stop coming.
 func (m *memory) save(s *Studio) {
 	p := m.prefs
