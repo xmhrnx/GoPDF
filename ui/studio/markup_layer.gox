@@ -1,0 +1,33 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"gopdf/ui/markup"
+)
+
+// markupLayer draws the page's markup (all but text, which is laid out
+// as text) over a w x h dp page shown at zoom z.
+func markupLayer(s *Studio, page, w, h int, z float64) giode.Element {
+	list := s.doc.Annots()
+	drawing := s.drawing
+	selected := s.selected
+	return <box style={{Position: "absolute", Top: giode.Flush, Left: giode.Flush}}>
+		       <canvas style={{Width: properties.Width(w), Height: properties.Height(h)}} draw={func(p *giode.Painter) {
+			       for _, a := range list {
+				       if a.Page == page {
+					       markup.Paint(p, a, z)
+				       }
+			       }
+			       if drawing != nil && drawing.Page == page {
+				       markup.Paint(p, *drawing, z)
+			       }
+			       for _, a := range list {
+				       if a.ID == selected && a.Page == page {
+					       markup.Selection(p, a.Bounds(), z)
+				       }
+			       }
+		       }} />
+	       </box>
+}

@@ -1,0 +1,16 @@
+package components
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"gopdf/ui/theme"
+)
+
+// MenuLabel returns a title-bar menu label ("File"), for a menu bar's
+// Add.
+func MenuLabel(label string) giode.Element {
+	return <button label={label} style={{
+		       Background: theme.Hover, Color: theme.TextColor, FontSize: 13,
+		       BorderRadius: 6, Padding: "5 10",
+	       }} variant={giode.VariantGhost} />
+}

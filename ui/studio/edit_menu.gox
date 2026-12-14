@@ -1,0 +1,24 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+
+	"gopdf/ui/theme"
+)
+
+func newEditMenu(s *Studio) *menu.Menu {
+	return <menu style={menuStyles} separatorColor={theme.Border} hoverColor={theme.Hover}>
+		       <iconItem icon={theme.MenuIcon("undo-2")} label="Undo" onClick={s.undo} shortcut="Mod+Z" />
+		       <iconItem icon={theme.MenuIcon("redo-2")} label="Redo" onClick={s.redo} shortcut="Mod+Shift+Z" />
+		       <separator />
+		       <iconItem icon={theme.MenuIcon("scissors")} label="Cut" onClick={s.cutSelection} shortcut="Mod+X" />
+		       <iconItem icon={theme.MenuIcon("clipboard-copy")} label="Copy" onClick={s.copySelection} shortcut="Mod+C" />
+		       <iconItem icon={theme.MenuIcon("clipboard-paste")} label="Paste" onClick={s.paste} shortcut="Mod+V" />
+		       <iconItem icon={theme.MenuIcon("copy")} label="Duplicate" onClick={s.duplicate} shortcut="Mod+D" />
+		       <iconItem icon={theme.MenuIcon("trash-2")} label="Delete Selection" onClick={s.deleteSelected} shortcut="Delete" />
+		       <separator />
+		       <iconItem icon={theme.MenuIcon("signature")} label="New Signature…" onClick={func() { s.ui.signer.show(nil) }} />
+		       <separator />
+		       <iconItem icon={theme.MenuIcon("info")} label="Document Properties…" onClick={s.ui.openProperties} />
+	       </menu>
+}

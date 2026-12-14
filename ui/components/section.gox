@@ -1,0 +1,15 @@
+package components
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"gopdf/ui/theme"
+)
+
+// Section is a titled group of controls in a side panel.
+func Section(title string, children ...giode.Element) giode.Element {
+	return <stack style={{Gap: 10, Width: "fill", Padding: "14 16"}}>
+		       <text style={theme.Overline}>{title}</text>
+		       {...children}
+	       </stack>
+}

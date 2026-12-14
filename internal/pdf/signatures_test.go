@@ -1,6 +1,7 @@
 package pdf
 
 import (
+	"bytes"
 	"testing"
 
 	"gopdf/internal/annot"
@@ -89,7 +90,7 @@ func TestSealDetectsTampering(t *testing.T) {
 	}
 	// Change "Page 1" in the signed content to "Page 2".
 	tampered := append([]byte(nil), signed...)
-	i := indexOf(tampered, []byte("(Page 1)"))
+	i := bytes.Index(tampered, []byte("(Page 1)"))
 	if i < 0 {
 		t.Fatal("content not found")
 	}
@@ -101,15 +102,6 @@ func TestSealDetectsTampering(t *testing.T) {
 	if len(fields) != 1 || fields[0].Intact {
 		t.Fatalf("tampered file reads as intact: %+v", fields)
 	}
-}
-
-func indexOf(b, sub []byte) int {
-	for i := 0; i+len(sub) <= len(b); i++ {
-		if string(b[i:i+len(sub)]) == string(sub) {
-			return i
-		}
-	}
-	return -1
 }
 
 func TestSignedFieldIsDisplayed(t *testing.T) {
@@ -125,11 +117,7 @@ func TestSignedFieldIsDisplayed(t *testing.T) {
 	if len(loaded.Signatures) != 1 || !loaded.Signatures[0].Intact {
 		t.Fatalf("signatures = %+v", loaded.Signatures)
 	}
-	r, err := NewRenderer(loaded.Display)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer r.Close()
+	r := mustRenderer(t, loaded.Display)
 	img, err := r.Render(0, 72)
 	if err != nil {
 		t.Fatal(err)

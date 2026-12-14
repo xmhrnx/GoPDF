@@ -1,0 +1,63 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/dialog"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
+
+	"gopdf/internal/annot"
+	"gopdf/internal/pdf"
+	"gopdf/ui/components/controls"
+	"gopdf/ui/components/dialogs"
+	"gopdf/ui/theme"
+)
+
+// detailsMaxHeight caps the list of signatures before it scrolls, in dp.
+const detailsMaxHeight = 440
+
+// signatureDetailsDialog shows who signed and whether each signature
+// holds.
+type signatureDetailsDialog struct {
+	s       *Studio
+	open    bool
+	fields  []pdf.SignatureField
+	pending []annot.Annotation // signatures sealed on the next save
+	list    *scroll.Scroll
+	close   *giode.ButtonElement
+	dialog  *dialog.Dialog
+}
+
+func newSignatureDetailsDialog(s *Studio) *signatureDetailsDialog {
+	d := &signatureDetailsDialog{s: s}
+	d.list = <scroll content={d.cards} fitContent={true} />
+	d.close = <controls.NewPrimaryButton label="Close" onClick={func() { d.open = false }} />
+	d.dialog = <dialogs.NewDialog open={&d.open} content={d.content} />
+	return d
+}
+
+func (d *signatureDetailsDialog) content() giode.Element {
+	body := <box style={{Width: "fill", MaxHeight: detailsMaxHeight}}>{d.list}</box>
+	return <dialogs.DialogFrame
+		       icon="badge-check"
+		       title="Signatures"
+		       subtitle="Checked on this computer, without contacting any server."
+		       body={body}
+	       >
+		       {d.close}
+	       </dialogs.DialogFrame>
+}
+
+func (d *signatureDetailsDialog) cards() giode.Element {
+	if len(d.fields) == 0 && len(d.pending) == 0 {
+		return <text style={theme.BodyMute}>This document has no signatures yet. Pick the Signature tool (S) and click where you want to sign.</text>
+	}
+	all := d.s.doc.Doc().Signatures
+	cards := make([]giode.Element, 0, len(d.fields)+len(d.pending))
+	for _, f := range d.fields {
+		cards = append(cards, <signatureCardDetails f={f} st={statusOf(f, all)} />)
+	}
+	for _, a := range d.pending {
+		cards = append(cards, <pendingSealCard s={d.s} a={a} />)
+	}
+	return <stack style={{Width: "fill", Gap: 12, Padding: giode.Inset{Right: 8}}}>{...cards}</stack>
+}

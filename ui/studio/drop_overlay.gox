@@ -1,0 +1,26 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"gopdf/ui/theme"
+)
+
+// dropOverlay invites a drop while files are dragged over the window.
+func dropOverlay(visible bool) giode.Element {
+	if !visible {
+		return <box style={{Display: giode.DisplayNone}} />
+	}
+	return <box style={{
+		       Position: "absolute", Top: giode.Flush, Left: giode.Flush, Right: giode.Flush, Bottom: giode.Flush,
+		       ZIndex: 50, Padding: 16, Background: giode.Mix("theme.background", "#000000", 0.25),
+	       }}>
+		       <box style={{
+			       Width: "fill", Height: "fill", BorderRadius: theme.RadiusLarge, BorderWidth: 2, BorderColor: theme.Primary,
+			       Background: theme.Selected, Align: "center", Justify: "center", FlexDirection: giode.FlexDirectionColumn, Gap: 12,
+		       }}>
+			       <theme.Icon name="upload" size={40} color={theme.Primary} />
+			       <text style={{FontSize: 20, Color: theme.Primary, FontWeight: giode.FontWeightSemiBold}}>Drop to open</text>
+		       </box>
+	       </box>
+}

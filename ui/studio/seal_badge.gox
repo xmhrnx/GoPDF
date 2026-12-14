@@ -1,0 +1,34 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"gopdf/internal/annot"
+	"gopdf/ui/theme"
+)
+
+// sealBadges labels the signatures on page that become digital
+// signatures when the document is saved.
+func sealBadges(s *Studio, page int, z float64) []giode.Element {
+	var out []giode.Element
+	for _, a := range s.doc.Annots() {
+		if a.Page != page || a.Kind != annot.Signature || a.Seal == nil {
+			continue
+		}
+		b := a.Box()
+		out = append(out, <box style={{
+			                  Position: "absolute",
+			                  Left:     properties.Left(edge(b.Min.X * z)), Top: properties.Top(edge(b.Max.Y*z + 4)),
+		                  }}>
+			                  <row style={{
+				                  Gap: 4, Align: "center", Padding: "3 7", BorderRadius: 99,
+				                  Background: theme.Primary, Wrap: "nowrap",
+			                  }}>
+				                  <theme.Icon name="badge-check" size={12} color={theme.OnPrimary} />
+				                  <text style={{FontSize: 10.5, Color: theme.OnPrimary, FontWeight: giode.FontWeightMedium}}>Digitally signed on save</text>
+			                  </row>
+		                  </box>)
+	}
+	return out
+}

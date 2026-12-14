@@ -1,0 +1,94 @@
+package studio
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+
+	"gopdf/internal/pdf"
+	"gopdf/ui/components"
+	"gopdf/ui/components/controls"
+	"gopdf/ui/theme"
+)
+
+// maxMatches caps the results of one search.
+const maxMatches = 500
+
+// searchPanel finds text across the document.
+type searchPanel struct {
+	s       *Studio
+	field   *input.Input
+	list    *giode.LazyListElement
+	query   string
+	results []pdf.Match
+	running bool
+	cancel  context.CancelFunc
+	gen     int // discards results of a search superseded by another
+}
+
+func newSearchPanel(s *Studio) *searchPanel {
+	sp := &searchPanel{s: s}
+	sp.field = <controls.NewTextInput placeholder="Search text…" submit={sp.run} />
+	sp.list = <lazyList
+		          count={func() int { return len(sp.results) }}
+		          key={func(i int) any { return i }}
+		          item={sp.row}
+		          style={{Gap: 2, ScrollBar: theme.ScrollBar}}
+	          />
+	return sp
+}
+
+// View returns the panel for this frame.
+func (sp *searchPanel) View() giode.Element {
+	var body giode.Element
+	switch {
+	case sp.running:
+		body = <row style={{Width: "fill", Justify: "center", Padding: 24}}>
+			       <spinner style={{Width: 20, Color: theme.Primary}} />
+		       </row>
+	case sp.query == "":
+		body = <components.EmptyHint icon="search" title="Search the document" hint="Type a word or phrase and press Enter." />
+	case len(sp.results) == 0:
+		body = <components.EmptyHint icon="search" title="No matches" hint={fmt.Sprintf("Nothing found for “%s”.", sp.query)} />
+	default:
+		body = <stack style={{Width: "fill", Height: "fill"}}>
+			       <box style={{Padding: "4 16"}}>
+				       <text style={theme.Caption}>{fmt.Sprintf("%d matches", len(sp.results))}</text>
+			       </box>
+			       <box style={{Width: "fill", FlexGrow: 1}}>{sp.list}</box>
+		       </stack>
+	}
+	return <stack style={{Width: "fill", Height: "fill"}}>
+		       <box style={{Width: "fill", Padding: "0 10"}}>{sp.field}</box>
+		       <box style={{Width: "fill", FlexGrow: 1, Padding: giode.Inset{Top: 8}}}>{body}</box>
+	       </stack>
+}
+
+func (sp *searchPanel) row(i int) giode.Element {
+	return <box style={{Width: "fill", Padding: "0 8"}}>{sp.result(i)}</box>
+}
+
+func (sp *searchPanel) result(i int) giode.Element {
+	return giode.Keyed("match", i, func() *giode.PressableElement {
+		return <pressable content={func(st giode.PressState) giode.Element {
+			       if i >= len(sp.results) {
+				       return <box />
+			       }
+			       m := sp.results[i]
+			       bg := "transparent"
+			       if st.Hovered {
+				       bg = theme.Hover
+			       }
+			       return <stack style={{Width: "fill", Gap: 3, Padding: "7 10", BorderRadius: 8, Background: bg}}>
+				              <text style={{FontSize: 11, Color: theme.Primary, FontWeight: giode.FontWeightSemiBold}}>{fmt.Sprintf("Page %d", m.Page+1)}</text>
+				              <text style={{FontSize: 12, Color: theme.TextColor, MaxLines: 3}}>{m.Snippet}</text>
+			              </stack>
+		       }} onClick={func(giode.ClickEvent) {
+			       if i < len(sp.results) {
+				       sp.s.goToPage(sp.results[i].Page)
+			       }
+		       }} />
+	})
+}

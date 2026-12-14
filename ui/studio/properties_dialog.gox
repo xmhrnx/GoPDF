@@ -1,0 +1,59 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/dialog"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+
+	"gopdf/internal/pdf"
+	"gopdf/ui/components"
+	"gopdf/ui/components/controls"
+	"gopdf/ui/components/dialogs"
+)
+
+// propertiesDialog edits the document information (title, author, ...).
+type propertiesDialog struct {
+	s                                *Studio
+	open                             bool
+	title, author, subject, keywords *input.Input
+	apply, cancel                    *giode.ButtonElement
+	dialog                           *dialog.Dialog
+}
+
+func newPropertiesDialog(s *Studio) *propertiesDialog {
+	d := &propertiesDialog{s: s}
+	d.title = <controls.NewTextInput placeholder="Untitled" />
+	d.author = <controls.NewTextInput placeholder="Author" />
+	d.subject = <controls.NewTextInput placeholder="What the document is about" />
+	d.keywords = <controls.NewTextInput placeholder="Comma, separated, words" />
+	d.apply = <controls.NewPrimaryButton label="Apply" onClick={d.submit} />
+	d.cancel = <controls.NewSecondaryButton label="Cancel" onClick={func() { d.open = false }} />
+	d.dialog = <dialogs.NewDialog open={&d.open} content={d.content} />
+	return d
+}
+
+func (d *propertiesDialog) content() giode.Element {
+	m := d.s.doc.Doc().Meta
+	body := <stack style={{Width: "fill", Gap: 12}}>
+		        <components.Field label="Title">{d.title}</components.Field>
+		        <components.Field label="Author">{d.author}</components.Field>
+		        <components.Field label="Subject">{d.subject}</components.Field>
+		        <components.Field label="Keywords">{d.keywords}</components.Field>
+		        <readOnlyMeta m={m} />
+	        </stack>
+	return <dialogs.DialogFrame icon="info" title="Document properties" subtitle="Information stored inside the PDF file." body={body}>
+		       {d.cancel}
+		       {d.apply}
+	       </dialogs.DialogFrame>
+}
+
+func readOnlyMeta(m pdf.Metadata) giode.Element {
+	var rows []giode.Element
+	if m.Creator != "" {
+		rows = append(rows, <infoRow label="Created with" value={m.Creator} />)
+	}
+	if m.Producer != "" {
+		rows = append(rows, <infoRow label="Producer" value={m.Producer} />)
+	}
+	return <stack style={{Width: "fill", Gap: 6}}>{...rows}</stack>
+}

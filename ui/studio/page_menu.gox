@@ -1,0 +1,47 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+
+	"gopdf/ui/theme"
+)
+
+// pageMenu is the context menu of a page thumbnail.
+type pageMenu struct {
+	s    *Studio
+	page int
+	menu *menu.Menu
+}
+
+func newPageMenu(s *Studio) *pageMenu {
+	m := &pageMenu{s: s}
+	at := func(fn func(int)) func() { return func() { fn(m.page) } }
+	m.menu = <menu style={menuStyles} separatorColor={theme.Border} hoverColor={theme.Hover}>
+		         <iconItem
+			         icon={theme.MenuIcon("rotate-cw")}
+			         label="Rotate Clockwise"
+			         onClick={at(func(p int) { s.rotatePage(p, true) })}
+		         />
+		         <iconItem
+			         icon={theme.MenuIcon("rotate-ccw")}
+			         label="Rotate Counter-clockwise"
+			         onClick={at(func(p int) { s.rotatePage(p, false) })}
+		         />
+		         <separator />
+		         <iconItem icon={theme.MenuIcon("copy")} label="Duplicate" onClick={at(s.duplicatePage)} />
+		         <iconItem icon={theme.MenuIcon("file-plus-2")} label="Insert Blank Page After" onClick={at(s.insertBlankPage)} />
+		         <iconItem icon={theme.MenuIcon("arrow-up")} label="Move Up" onClick={at(func(p int) { s.movePage(p, p-1) })} />
+		         <iconItem icon={theme.MenuIcon("arrow-down")} label="Move Down" onClick={at(func(p int) { s.movePage(p, p+1) })} />
+		         <iconItem icon={theme.MenuIcon("file-output")} label="Extract This Page…" onClick={at(s.ui.extractPage)} />
+		         <separator />
+		         <iconItem icon={theme.MenuIcon("trash-2")} label="Delete Page" onClick={at(s.deletePage)} />
+	         </menu>
+	return m
+}
+
+// open shows the menu for page where e happened.
+func (m *pageMenu) open(page int, e giode.ClickEvent) {
+	m.page = page
+	m.menu.OpenAtClick(e)
+}

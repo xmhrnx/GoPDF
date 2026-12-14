@@ -39,6 +39,7 @@ type Studio struct {
 	pages    *pagecache.Cache
 	thumbs   *pagecache.Cache
 	outline  []pdf.OutlineItem
+	pending  []pendingOpen
 	busy     string // what runs in the background, "" when idle
 
 	tool       Tool
@@ -65,8 +66,6 @@ func New(logo image.Image, scripts []theme.ScriptFont) *Studio {
 	s.memory = newMemory()
 	s.signatures = newSignatureBook()
 	s.ids = newDigitalIDs()
-	s.toasts = giode.Toaster().Placement(giode.ToastBottomEnd).Max(3).
-		Inset(giode.Inset{Bottom: 36, Right: 8})
 	s.recents = newRecentFiles()
 	return s
 }
@@ -82,12 +81,6 @@ func (s *Studio) Attach(win *giode.App) {
 	s.memory.load(s)
 	s.signatures.load(s)
 	s.ids.load(s)
-}
-
-// View is the window's view function.
-func (s *Studio) View() giode.Element {
-	s.syncRenderer()
-	return s.ui.root()
 }
 
 // OnFileDrop opens the first PDF dropped onto the window.

@@ -1,0 +1,78 @@
+package studio
+
+import (
+	"strings"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"gopdf/internal/annot"
+	"gopdf/ui/components"
+	"gopdf/ui/theme"
+)
+
+// colorRow is the swatches, the custom color wheel and, when open, the
+// picker, kept in step with the current color.
+func (st *styleSection) colorRow(cur annot.Color) giode.Element {
+	views := make([]giode.Element, 0, len(st.swatches)+1)
+	for _, sw := range st.swatches {
+		views = append(views, <sw.View />)
+	}
+	views = append(views, <st.custom.View />)
+	row := <row style={{Gap: 2, Width: "fill"}}>{...views}</row>
+	if !st.showPicker {
+		return <components.Field label="Color">{row}</components.Field>
+	}
+	if !strings.EqualFold(st.picker.Value(), cur.Hex()) {
+		st.picker.SetValue(cur.Hex())
+	}
+	return <components.Field label="Color">
+		       <stack style={{Width: "fill", Gap: 10}}>
+			       {row}
+			       {st.picker}
+		       </stack>
+	       </components.Field>
+}
+
+// View returns the controls that apply to kind.
+func (st *styleSection) View(kind annot.Kind) giode.Element {
+	cur := st.current()
+	stroke := kind.Freehand() || kind.Linear() || kind == annot.Rect || kind == annot.Ellipse || kind == annot.Signature
+	shape := kind == annot.Rect || kind == annot.Ellipse
+	_, selected := st.s.selectedAnnot()
+	if stroke {
+		st.width.SetSelected(nearest(strokeWidths, cur.Width))
+	}
+	if shape {
+		st.fill.SetChecked(cur.Filled)
+	}
+	if kind == annot.Text && !st.font.Field().Focused() {
+		st.font.SetValue(cur.FontSize)
+	}
+	if kind == annot.Signature && !st.sigSize.Field().Focused() {
+		st.sigSize.SetValue(cur.Size)
+	}
+	return <components.Section title="Style">
+		       <visible if={kind != annot.Whiteout}>
+			       <st.colorRow cur={cur.Color} />
+		       </visible>
+		       <visible if={stroke}>
+			       <components.Field label="Stroke">{st.width}</components.Field>
+		       </visible>
+		       <visible if={shape}>{st.fill}</visible>
+		       <visible if={kind == annot.Text}>
+			       <components.Field label="Font size (pt)">{st.font}</components.Field>
+		       </visible>
+		       <visible if={kind == annot.Signature}>
+			       <components.Field label="Width (pt)">{st.sigSize}</components.Field>
+		       </visible>
+		       <visible if={selected}>
+			       <row style={{Gap: 8}}>
+				       {st.copy}
+				       {st.remove}
+			       </row>
+		       </visible>
+		       <visible if={kind == annot.Whiteout && !selected}>
+			       <text style={theme.Caption}>Covers content with white when the file is saved. It hides the content from view; it does not remove it.</text>
+		       </visible>
+	       </components.Section>
+}

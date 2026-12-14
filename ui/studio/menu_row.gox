@@ -1,0 +1,74 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+
+	"gopdf/ui/components"
+	"gopdf/ui/components/controls"
+	"gopdf/ui/theme"
+)
+
+// menuRowHeight is the height of the menu row, in dp.
+const menuRowHeight = 34
+
+// menuRow sits under the system's title bar: the menus, which open on
+// hover once one is open, and the theme and inspector switches.
+type menuRow struct {
+	s     *Studio
+	menus *menus
+	items []giode.Element
+	theme *controls.ToolButton
+	panel *controls.ToolButton
+}
+
+func newMenuRow(s *Studio) *menuRow {
+	r := &menuRow{s: s, menus: newMenus(s)}
+	r.theme = <controls.NewToolButton icon="moon" tip="Toggle dark mode" onClick={theme.ToggleMode} compact={} />
+	r.panel = <controls.NewToolButton
+		          icon="panel-right"
+		          tip="Toggle inspector"
+		          onClick={s.toggleInspector}
+		          compact={}
+		          active={func() bool { return s.view.inspector }}
+		          enabled={s.hasDoc}
+	          />
+	bar := <menuBar openOnHover={true} />
+	m := r.menus
+	for _, it := range []struct {
+		menu  *menu.Menu
+		label string
+	}{{m.file, "File"}, {m.edit, "Edit"}, {m.view, "View"}, {m.page, "Page"}, {m.tools, "Tools"}, {m.help, "Help"}} {
+		r.items = append(r.items, bar.Add(it.menu, <components.MenuLabel label={it.label} />))
+	}
+	return r
+}
+
+// panels are the menus' drop-down panels, laid out with the overlays.
+func (r *menuRow) panels() []giode.Element {
+	m := r.menus
+	return []giode.Element{m.file, m.edit, m.view, m.page, m.tools, m.help}
+}
+
+// View returns the row for this frame.
+func (r *menuRow) View() giode.Element {
+	icon := "moon"
+	if theme.IsDark() {
+		icon = "sun"
+	}
+	r.theme.SetIcon(icon)
+	row := <row style={{
+		       Width: "fill", Height: menuRowHeight, Align: "center", Justify: "space-between",
+		       Wrap: "nowrap", Padding: "0 6", Background: theme.Surface,
+	       }}>
+		       <row style={{Gap: 2, Align: "center", Wrap: "nowrap"}}>{...r.items}</row>
+		       <row style={{Gap: 2, Align: "center", Wrap: "nowrap"}}>
+			       <r.theme.View />
+			       <r.panel.View />
+		       </row>
+	       </row>
+	return <stack style={{Width: "fill"}}>
+		       {row}
+		       <components.HRule />
+	       </stack>
+}

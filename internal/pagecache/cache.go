@@ -19,7 +19,8 @@ type Cache struct {
 	items    map[Key]*list.Element
 	order    *list.List // front = most recently used
 	pending  map[Key]bool
-	queue    chan job
+	queue    []Key
+	working  bool
 	onReady  func()
 	onEvict  func(image.Image)
 	renderer Renderer
@@ -31,21 +32,14 @@ type entry struct {
 	img image.Image
 }
 
-type job struct {
-	key Key
-	r   Renderer
-}
-
 // New returns a cache of at most limit images. onReady runs on the
 // rendering goroutine after each image is stored (to request a redraw);
 // onEvict runs for each image dropped (to release GPU uploads).
 func New(limit int, onReady func(), onEvict func(image.Image)) *Cache {
-	c := &Cache{
+	return &Cache{
 		limit: limit, items: map[Key]*list.Element{}, order: list.New(),
-		pending: map[Key]bool{}, queue: make(chan job, 256), onReady: onReady, onEvict: onEvict,
+		pending: map[Key]bool{}, onReady: onReady, onEvict: onEvict,
 	}
-	go c.work()
-	return c
 }
 
 // SetRenderer switches to a new document version. Queued work for older
@@ -53,6 +47,13 @@ func New(limit int, onReady func(), onEvict func(image.Image)) *Cache {
 func (c *Cache) SetRenderer(r Renderer, version int) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if c.version != version || r == nil {
+		// Free queue space immediately, even if a render is still running.
+		for _, k := range c.queue {
+			delete(c.pending, k)
+		}
+		c.queue = nil
+	}
 	c.renderer, c.version = r, version
 }
 
@@ -66,11 +67,12 @@ func (c *Cache) Get(k Key) (img image.Image, fallback image.Image, ok bool) {
 		c.order.MoveToFront(el)
 		return el.Value.(*entry).img, nil, true
 	}
-	if !c.pending[k] && c.renderer != nil && k.Version == c.version {
-		select {
-		case c.queue <- job{key: k, r: c.renderer}:
-			c.pending[k] = true
-		default: // full: asked again next frame
+	if !c.pending[k] && c.renderer != nil && k.Version == c.version && len(c.queue) < queueLimit {
+		c.pending[k] = true
+		c.queue = append(c.queue, k)
+		if !c.working {
+			c.working = true
+			go c.work()
 		}
 	}
 	return nil, c.closest(k), false
@@ -94,42 +96,3 @@ func (c *Cache) closest(k Key) image.Image {
 }
 
 func abs(v int) int { return max(v, -v) }
-
-func (c *Cache) work() {
-	for j := range c.queue {
-		c.mu.Lock()
-		stale := j.key.Version != c.version
-		c.mu.Unlock()
-		var img image.Image
-		if !stale {
-			if rgba, err := j.r.Render(j.key.Page, float64(j.key.DPI)); err == nil {
-				img = rgba
-			}
-		}
-		c.store(j.key, img)
-	}
-}
-
-func (c *Cache) store(k Key, img image.Image) {
-	var evicted []image.Image
-	c.mu.Lock()
-	delete(c.pending, k)
-	if img != nil {
-		c.items[k] = c.order.PushFront(&entry{key: k, img: img})
-		for c.order.Len() > c.limit {
-			old := c.order.Back().Value.(*entry)
-			c.order.Remove(c.order.Back())
-			delete(c.items, old.key)
-			evicted = append(evicted, old.img)
-		}
-	}
-	c.mu.Unlock()
-	if c.onEvict != nil {
-		for _, e := range evicted {
-			c.onEvict(e)
-		}
-	}
-	if img != nil && c.onReady != nil {
-		c.onReady()
-	}
-}

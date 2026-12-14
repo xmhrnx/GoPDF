@@ -1,0 +1,21 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+
+	"gopdf/ui/theme"
+)
+
+func newToolsMenu(s *Studio) *menu.Menu {
+	return <menu style={menuStyles} separatorColor={theme.Border} hoverColor={theme.Hover}>
+		       <iconItem icon={theme.MenuIcon("stamp")} label="Add Watermark…" onClick={s.ui.openWatermark} />
+		       <iconItem icon={theme.MenuIcon("hash")} label="Add Page Numbers…" onClick={s.ui.openPageNumbers} />
+		       <separator />
+		       <iconItem icon={theme.MenuIcon("lock")} label="Password Protection…" onClick={s.ui.openSecurity} />
+		       <iconItem icon={theme.MenuIcon("badge-check")} label="Digital IDs…" onClick={func() { s.ui.digitalIDs.show(nil) }} />
+		       <iconItem icon={theme.MenuIcon("shield-check")} label="Signature Details…" onClick={s.ui.openSignatureDetails} />
+		       <iconItem icon={theme.MenuIcon("info")} label="Document Properties…" onClick={s.ui.openProperties} />
+		       <separator />
+		       <checkItem label="Allow AI Agents (MCP)" checked={func() bool { return !s.memory.prefs.MCPOff }} onClick={s.toggleMCP} />
+	       </menu>
+}

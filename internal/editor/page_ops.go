@@ -1,8 +1,6 @@
 package editor
 
 import (
-	"slices"
-
 	"gopdf/internal/annot"
 	"gopdf/internal/pdf"
 )
@@ -25,6 +23,9 @@ func reload(s Snapshot, data []byte, err error) (Snapshot, error) {
 // Rotate turns pages a quarter turn clockwise (cw) or counter-clockwise,
 // turning their markup with them.
 func Rotate(s Snapshot, pages []int, cw bool) (Snapshot, error) {
+	if err := checkPages(s, pages...); err != nil {
+		return s, err
+	}
 	deg := 90
 	if !cw {
 		deg = -90
@@ -42,78 +43,13 @@ func Rotate(s Snapshot, pages []int, cw bool) (Snapshot, error) {
 	return next, nil
 }
 
-// Arrange rebuilds the document from the pages in order (old indexes):
-// leaving pages out deletes them, repeating one duplicates it. Markup
-// follows its page.
-func Arrange(s Snapshot, order []int) (Snapshot, error) {
-	data, err := pdf.Arrange(s.Doc.Data, order)
-	next, err := reload(s, data, err)
-	if err != nil {
-		return s, err
-	}
-	next.Annots = remap(s.Annots, order)
-	return next, nil
-}
-
-func remap(list []annot.Annotation, order []int) []annot.Annotation {
-	var out []annot.Annotation
-	used := map[int]bool{}
-	for newPage, oldPage := range order {
-		for _, a := range list {
-			if a.Page != oldPage {
-				continue
-			}
-			c := a.Clone()
-			c.Page = newPage
-			if used[oldPage] {
-				c.ID = NewID()
-			}
-			out = append(out, c)
-		}
-		used[oldPage] = true
-	}
-	return out
-}
-
-// Delete removes pages; at least one page must remain.
-func Delete(s Snapshot, pages []int) (Snapshot, error) {
-	var order []int
-	for i := range s.Doc.PageCount() {
-		if !slices.Contains(pages, i) {
-			order = append(order, i)
-		}
-	}
-	return Arrange(s, order)
-}
-
-// Move puts page at index to.
-func Move(s Snapshot, page, to int) (Snapshot, error) {
-	order := make([]int, 0, s.Doc.PageCount())
-	for i := range s.Doc.PageCount() {
-		if i != page {
-			order = append(order, i)
-		}
-	}
-	order = slices.Insert(order, to, page)
-	return Arrange(s, order)
-}
-
-// Duplicate inserts a copy of page right after it.
-func Duplicate(s Snapshot, page int) (Snapshot, error) {
-	order := make([]int, 0, s.Doc.PageCount()+1)
-	for i := range s.Doc.PageCount() {
-		order = append(order, i)
-		if i == page {
-			order = append(order, i)
-		}
-	}
-	return Arrange(s, order)
-}
-
 // InsertBlank adds an empty page, the size of page after, right after it.
 func InsertBlank(s Snapshot, after int) (Snapshot, error) {
 	w, h := letterW, letterH
-	if after >= 0 && after < s.Doc.PageCount() {
+	if after != -1 {
+		if err := checkPages(s, after); err != nil {
+			return s, err
+		}
 		w, h = s.Doc.Pages[after].Size()
 	}
 	data, err := pdf.InsertBlank(s.Doc.Data, after, w, h)

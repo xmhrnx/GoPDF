@@ -1,0 +1,76 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/dropdown"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+
+	"gopdf/ui/components"
+	"gopdf/ui/components/controls"
+	"gopdf/ui/theme"
+)
+
+// The choices after the stored IDs in the "Signed by" menu.
+const (
+	signerNew  = "Someone new…"
+	signerNone = "Nobody: just the mark, no digital ID"
+)
+
+// signerPanel is the "Signed by" part of the new signature dialog: who
+// the signature belongs to, recorded in the documents it signs.
+type signerPanel struct {
+	s       *Studio
+	choice  *dropdown.Select
+	name    *input.Input
+	email   *input.Input
+	org     *input.Input
+	pass    *input.Input
+	confirm *input.Input
+}
+
+func newSignerPanel(s *Studio) *signerPanel {
+	return &signerPanel{
+		s:       s,
+		choice:  <giode.Input.Select
+			         style={{Background: theme.Surface, Color: theme.TextColor, BorderColor: theme.Border, BorderRadius: theme.Radius, Width: "fill"}}
+		         />,
+		name:    <controls.NewTextInput placeholder="Full name" />,
+		email:   <controls.NewTextInput placeholder="name@example.com" keyboard={giode.KeyboardEmail} />,
+		org:     <controls.NewTextInput placeholder="Organization (optional)" />,
+		pass:    <controls.NewTextInput placeholder="At least 6 characters" password={true} />,
+		confirm: <controls.NewTextInput placeholder="Repeat it" password={true} />,
+	}
+}
+
+// View returns the panel for this frame.
+func (p *signerPanel) View() giode.Element {
+	kids := []giode.Element{<components.Field label="Signed by">{p.choice}</components.Field>}
+	switch {
+	case p.isNew():
+		kids = append(kids,
+			<row style={{Width: "fill", Gap: 8, Wrap: "nowrap"}}>
+				<box style={{FlexGrow: 1}}>
+					<components.Field label="Name">{p.name}</components.Field>
+				</box>
+				<box style={{FlexGrow: 1}}>
+					<components.Field label="Email">{p.email}</components.Field>
+				</box>
+			</row>,
+			p.org,
+			<row style={{Width: "fill", Gap: 8, Wrap: "nowrap"}}>
+				<box style={{FlexGrow: 1}}>
+					<components.Field label="Password">{p.pass}</components.Field>
+				</box>
+				<box style={{FlexGrow: 1}}>
+					<components.Field label="Confirm">{p.confirm}</components.Field>
+				</box>
+			</row>,
+			<text style={theme.Caption}>Creates your digital ID. The password protects it on this computer; you'll enter it when you save a signed document.</text>,
+		)
+	case p.isNone():
+		kids = append(kids, <text style={theme.Caption}>The signature is only drawn on the page: readers can't check who signed.</text>)
+	default:
+		kids = append(kids, <text style={theme.Caption}>Your name, email and organization are sealed into every document you sign with this signature.</text>)
+	}
+	return <stack style={{Width: "fill", Gap: 10}}>{...kids}</stack>
+}

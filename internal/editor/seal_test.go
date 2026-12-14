@@ -74,8 +74,14 @@ func TestExportSealsAndKeepsEarlierSignatures(t *testing.T) {
 
 func TestSignedAndEncrypted(t *testing.T) {
 	store := digitalid.NewStoreAt(t.TempDir())
-	info, _ := store.Create(digitalid.Identity{Name: "Jane Doe"}, "secret-pass")
-	signer, _ := store.Unlock(info.Fingerprint, "secret-pass")
+	info, err := store.Create(digitalid.Identity{Name: "Jane Doe"}, "secret-pass")
+	if err != nil {
+		t.Fatal(err)
+	}
+	signer, err := store.Unlock(info.Fingerprint, "secret-pass")
+	if err != nil {
+		t.Fatal(err)
+	}
 	s := newTestSession(t, 1)
 	s.AddAnnotation(sealed(info.Fingerprint))
 	out, err := Export(s.Snapshot(), Security{UserPassword: "open-me"}, Signers{info.Fingerprint: signer})

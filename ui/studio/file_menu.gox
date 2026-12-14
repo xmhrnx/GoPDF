@@ -1,0 +1,24 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+
+	"gopdf/ui/theme"
+)
+
+func newFileMenu(s *Studio) *menu.Menu {
+	return <menu style={menuStyles} separatorColor={theme.Border} hoverColor={theme.Hover}>
+		       <iconItem icon={theme.MenuIcon("folder-open")} label="Open…" onClick={s.openDialog} shortcut="Mod+O" />
+		       <iconItem icon={theme.MenuIcon("save")} label="Save" onClick={s.save} shortcut="Mod+S" />
+		       <iconItem icon={theme.MenuIcon("save-all")} label="Save As…" onClick={s.saveAs} shortcut="Mod+Shift+S" />
+		       <separator />
+		       <iconItem icon={theme.MenuIcon("files")} label="Merge PDFs…" onClick={s.mergeDialog} />
+		       <iconItem icon={theme.MenuIcon("file-output")} label="Extract Pages…" onClick={s.ui.openExtract} />
+		       <iconItem icon={theme.MenuIcon("scissors")} label="Split Document…" onClick={s.ui.openSplit} />
+		       <separator />
+		       <iconItem icon={theme.MenuIcon("image")} label="Export Page as PNG…" onClick={s.exportPageImage} />
+		       <iconItem icon={theme.MenuIcon("file-text")} label="Export Text…" onClick={s.exportText} />
+		       <separator />
+		       <iconItem icon={theme.MenuIcon("file-x")} label="Close Document" onClick={s.closeDocument} shortcut="Mod+W" />
+	       </menu>
+}

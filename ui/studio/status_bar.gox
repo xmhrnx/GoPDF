@@ -1,0 +1,73 @@
+package studio
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"gopdf/ui/components"
+	"gopdf/ui/components/controls"
+	"gopdf/ui/theme"
+)
+
+// statusBar is the strip at the bottom: page navigation and state.
+type statusBar struct {
+	s    *Studio
+	prev *controls.ToolButton
+	next *controls.ToolButton
+}
+
+func newStatusBar(s *Studio) *statusBar {
+	return &statusBar{
+		s:    s,
+		prev: <controls.NewToolButton
+			      icon="chevron-left"
+			      tip="Previous page"
+			      onClick={func() { s.goToPage(s.view.current - 1) }}
+			      compact={}
+		      />,
+		next: <controls.NewToolButton
+			      icon="chevron-right"
+			      tip="Next page"
+			      onClick={func() { s.goToPage(s.view.current + 1) }}
+			      compact={}
+		      />,
+	}
+}
+
+// View returns the bar for this frame.
+func (b *statusBar) View() giode.Element {
+	n := b.s.pageCount()
+	nav := <row style={{Gap: 4, Align: "center", Wrap: "nowrap"}}>
+		       <b.prev.View />
+		       <text style={theme.Caption}>{fmt.Sprintf("Page %d of %d", b.s.view.current+1, n)}</text>
+		       <b.next.View />
+	       </row>
+	right := []giode.Element{}
+	if b.s.busy != "" {
+		right = append(right, <spinner style={{Width: 12, Color: theme.Primary}} />, <text style={theme.Caption}>{b.s.busy + "…"}</text>)
+	} else if b.s.doc.Dirty() {
+		right = append(right, <dot color={theme.Primary} />, <text style={theme.Caption}>Unsaved changes</text>)
+	} else {
+		right = append(right, <dot color={theme.Success} />, <text style={theme.Caption}>Saved</text>)
+	}
+	if b.s.doc.Security.Enabled() {
+		right = append(right, <theme.Icon name="lock" size={12} color={theme.Muted} />)
+	}
+	bar := <row style={{
+		       Width: "fill", Height: theme.StatusBarHeight, Align: "center", Justify: "space-between",
+		       Wrap: "nowrap", Padding: "0 8", Background: theme.Surface,
+	       }}>
+		       {nav}
+		       <row style={{Gap: 6, Align: "center", Wrap: "nowrap", Padding: giode.Inset{Right: 8}}}>{...right}</row>
+	       </row>
+	return <stack style={{Width: "fill"}}>
+		       <components.HRule />
+		       {bar}
+	       </stack>
+}
+
+// dot is a small status light.
+func dot(color string) giode.Element {
+	return <box style={{Width: 7, Height: 7, BorderRadius: 99, Background: color}} />
+}

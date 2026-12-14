@@ -1,0 +1,27 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+
+	"gopdf/ui/theme"
+)
+
+// menus are the title bar's drop-down menus.
+type menus struct {
+	file, edit, view, page, tools, help *menu.Menu
+}
+
+// menuStyles is the look of every menu panel.
+var menuStyles = giode.Styles{Background: theme.Surface, Color: theme.TextColor, BorderRadius: 10}
+
+func newMenus(s *Studio) *menus {
+	return &menus{
+		file:  <newFileMenu props={s} />,
+		edit:  <newEditMenu props={s} />,
+		view:  <newViewMenu props={s} />,
+		page:  <newPageMenuBar props={s} />,
+		tools: <newToolsMenu props={s} />,
+		help:  <newHelpMenu props={s} />,
+	}
+}

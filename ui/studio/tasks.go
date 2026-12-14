@@ -19,6 +19,7 @@ func (s *Studio) runEdit(label, done string, op func(editor.Snapshot) (editor.Sn
 		next, err := op(snap)
 		s.win.Post(func() {
 			s.busy = ""
+			defer s.openNext()
 			if err != nil {
 				s.toasts.Show(giode.ToastError, label+" failed: "+err.Error())
 				return
@@ -47,6 +48,7 @@ func (s *Studio) runBackground(label string, work func() error, then func()) {
 		err := work()
 		s.win.Post(func() {
 			s.busy = ""
+			defer s.openNext()
 			if err != nil {
 				s.showError(err)
 				return

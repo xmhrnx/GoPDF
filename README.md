@@ -50,7 +50,7 @@ Website: <https://xmhrnx.github.io/GoPDF/> (source in `site/`).
 You need Go 1.27+, a C compiler (MuPDF is linked through cgo) and the Giode CLI:
 
 ```bash
-go install github.com/xmhrnx/giode-cli/cmd/giode@latest
+go install github.com/xmhrnx/giode/v2/cli/cmd/giode@v2.0.23-alpha.1
 ```
 
 ```bash
@@ -91,8 +91,11 @@ Cross-compiling for Windows or macOS from Linux needs a matching cross C compile
 `giode.toml` and `giode doctor`.
 
 ```bash
-go test ./...
+giode fmt -check ui
+giode test ./...
 ```
+
+The views use GOX. Use the pinned Giode CLI for builds and tests so the compiler sees the `.gox` files. Plain `go test ./internal/...` works for the PDF and editor packages.
 
 ## Layout
 
@@ -113,7 +116,10 @@ internal/            the app's logic, with no UI imports and its own tests
   digitalid/         digital IDs: self-signed creation, PKCS#12 import, locked storage
 ui/
   theme/             palettes, tokens, text styles, fonts, icons
-  components/        reusable widgets (tool button, swatch, dialog frame, ...)
+  components/        shared GOX layout, labels and separators
+    controls/        buttons, inputs and swatches
+    dialogs/         modal and dialog frame
+  markup/            annotation drawing and selection handles
   studio/            the app: one view per file, plus the actions they run
 ```
 

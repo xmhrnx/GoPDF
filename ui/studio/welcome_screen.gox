@@ -1,0 +1,80 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
+
+	"gopdf/ui/components"
+	"gopdf/ui/theme"
+)
+
+// welcomeWidth is the width of the welcome column, in dp.
+const welcomeWidth = 640
+
+// welcomeScreen shows when no document is open: open, recent files and
+// what the app can do.
+type welcomeScreen struct {
+	s      *Studio
+	open   *giode.ButtonElement
+	scroll *scroll.Scroll
+}
+
+func newWelcomeScreen(s *Studio) *welcomeScreen {
+	w := &welcomeScreen{s: s}
+	w.open = <button label="Open PDF…" style={{
+		         Background: theme.Primary, Color: theme.OnPrimary, BorderRadius: 10, FontSize: 14,
+		         Padding: "11 20",
+	         }} icon={<theme.Icon name="folder-open" size={17} color="" />} onClick={s.openDialog} />
+	w.scroll = <scroll content={w.content} style={{ScrollBar: theme.ScrollBar}} />
+	return w
+}
+
+// View returns the screen for this frame.
+func (w *welcomeScreen) View() giode.Element {
+	return <box style={{Width: "fill", FlexGrow: 1, Background: theme.Background}}>{w.scroll}</box>
+}
+
+func (w *welcomeScreen) content() giode.Element {
+	return <row style={{Width: "fill", Justify: "center", Padding: "56 24"}}>
+		       <stack style={{Width: "fill", MaxWidth: welcomeWidth, Gap: 36}}>
+			       {w.hero()}
+			       {w.features()}
+			       {w.recent()}
+		       </stack>
+	       </row>
+}
+
+func (w *welcomeScreen) hero() giode.Element {
+	return <stack style={{Width: "fill", Align: "center", Gap: 14}}>
+		       <appLogo logo={w.s.logo} size={96} />
+		       <text style={theme.Display}>GoPDF</text>
+		       <text style={{FontSize: 15, Color: theme.Muted, TextAlign: giode.TextAlignCenter}}>Annotate, organize, merge and protect your PDFs.</text>
+		       <box style={{Padding: giode.Inset{Top: 10}}}>{w.open}</box>
+		       <row style={{Gap: 6, Align: "center"}}>
+			       <text style={theme.Caption}>or drop a file anywhere  ·</text>
+			       <components.Kbd spec="Mod+O" />
+		       </row>
+	       </stack>
+}
+
+func (w *welcomeScreen) features() giode.Element {
+	return <row style={{Width: "fill", Gap: 12, Wrap: giode.WrapWrap, Justify: "center", Align: "stretch"}}>
+		       <featureCard icon="pen-line" title="Annotate" text="Text, ink, shapes, highlights" />
+		       <featureCard icon="layout-grid" title="Organize" text="Rotate, reorder, duplicate" />
+		       <featureCard icon="files" title="Merge & split" text="Combine or extract pages" />
+		       <featureCard icon="shield-check" title="Protect" text="AES-256 passwords" />
+	       </row>
+}
+
+func (w *welcomeScreen) recent() giode.Element {
+	list := w.s.recents.list
+	if len(list) == 0 {
+		return <box />
+	}
+	rows := []giode.Element{<text style={theme.Overline}>Recent</text>}
+	for _, e := range list {
+		row := giode.Keyed("recent", e.Path, func() *recentRow { return newRecentRow(w.s, e) })
+		rows = append(rows, <row.View />)
+	}
+	return <stack style={{Width: "fill", Gap: 4}}>{...rows}</stack>
+}

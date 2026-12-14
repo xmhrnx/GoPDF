@@ -1,0 +1,52 @@
+package studio
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/dialog"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+
+	"gopdf/ui/components"
+	"gopdf/ui/components/controls"
+	"gopdf/ui/components/dialogs"
+	"gopdf/ui/theme"
+)
+
+// splitDialog cuts the document into files of N pages in a folder.
+type splitDialog struct {
+	s       *Studio
+	open    bool
+	problem string
+	every   *input.Input
+	split   *giode.ButtonElement
+	cancel  *giode.ButtonElement
+	dialog  *dialog.Dialog
+}
+
+func newSplitDialog(s *Studio) *splitDialog {
+	d := &splitDialog{s: s}
+	d.every = <controls.NewTextInput placeholder="1" keyboard={giode.KeyboardNumeric} submit={func(string) { d.submit() }} />
+	d.split = <controls.NewPrimaryButton label="Choose Folder…" onClick={d.submit} />
+	d.cancel = <controls.NewSecondaryButton label="Cancel" onClick={func() { d.open = false }} />
+	d.dialog = <dialogs.NewDialog open={&d.open} content={d.content} />
+	return d
+}
+
+func (d *splitDialog) content() giode.Element {
+	body := <stack style={{Width: "fill", Gap: 8}}>
+		        <components.Field label="Pages per file">{d.every}</components.Field>
+		        <visible if={d.problem != ""}>
+			        <text style={{FontSize: 12, Color: theme.Danger}}>{d.problem}</text>
+		        </visible>
+	        </stack>
+	return <dialogs.DialogFrame
+		       icon="scissors"
+		       title="Split document"
+		       subtitle={fmt.Sprintf("Saves the %d pages as separate PDFs in a folder you choose.", d.s.pageCount())}
+		       body={body}
+	       >
+		       {d.cancel}
+		       {d.split}
+	       </dialogs.DialogFrame>
+}

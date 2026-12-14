@@ -1,5 +1,5 @@
 # giode.toml configures how the giode CLI builds this app.
-# Reference: https://github.com/xmhrnx/giode-cli#giodetoml
+# Reference: https://github.com/xmhrnx/giode/tree/main/cli
 
 [app]
 name = "GoPDF"
@@ -86,10 +86,11 @@ role = "editor"
 # rerun `giode ci -f` after changing it). Builds only when a GitHub release
 # is published, and attaches the packages to that release.
 # After regenerating, redo two edits in release.yml by hand: pin
-# `go install github.com/xmhrnx/giode-cli/cmd/giode@v0.1.35-alpha.1`
+# `go install github.com/xmhrnx/giode/v2/cli/cmd/giode@v2.0.23-alpha.1`
 # (instead of @latest) and use `go-version-file: go.mod` (instead of
 # `go-version: stable`).
 [ci]
+test = "giode fmt -check ui && giode test ./..."
 trigger = "release"
 dispatch = false
 # MuPDF is linked through cgo, and windows.cc is unset (gcc on PATH): build

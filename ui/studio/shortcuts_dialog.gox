@@ -1,0 +1,48 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/dialog"
+
+	"gopdf/ui/components"
+	"gopdf/ui/components/controls"
+	"gopdf/ui/components/dialogs"
+	"gopdf/ui/theme"
+)
+
+// shortcutsDialog lists every keyboard shortcut.
+type shortcutsDialog struct {
+	open   bool
+	close  *giode.ButtonElement
+	dialog *dialog.Dialog
+}
+
+func newShortcutsDialog(*Studio) *shortcutsDialog {
+	d := &shortcutsDialog{}
+	d.close = <controls.NewPrimaryButton label="Done" onClick={func() { d.open = false }} />
+	d.dialog = <dialogs.NewDialog open={&d.open} content={d.content} />
+	return d
+}
+
+func (d *shortcutsDialog) content() giode.Element {
+	var cols []giode.Element
+	for _, g := range shortcutGroups {
+		rows := []giode.Element{<text style={theme.Overline}>{g.title}</text>}
+		for _, it := range g.items {
+			rows = append(rows, <row style={{Width: "fill", Justify: "space-between", Align: "center", Wrap: "nowrap", Gap: 12}}>
+				                    <text style={theme.Body}>{it.what}</text>
+				                    <components.Kbd spec={it.spec} />
+			                    </row>)
+		}
+		cols = append(cols, <stack style={{Width: 196, Gap: 7}}>{...rows}</stack>)
+	}
+	body := <row style={{Width: "fill", Gap: 24, Wrap: giode.WrapWrap}}>{...cols}</row>
+	return <dialogs.DialogFrame
+		       icon="keyboard"
+		       title="Keyboard shortcuts"
+		       subtitle="Work faster without the mouse."
+		       body={body}
+	       >
+		       {d.close}
+	       </dialogs.DialogFrame>
+}

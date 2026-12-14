@@ -1,0 +1,60 @@
+package studio
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"gopdf/ui/components"
+	"gopdf/ui/components/controls"
+	"gopdf/ui/theme"
+)
+
+// documentSection summarizes the document and links to its settings.
+type documentSection struct {
+	s          *Studio
+	properties *giode.ButtonElement
+	security   *giode.ButtonElement
+}
+
+func newDocumentSection(s *Studio) *documentSection {
+	return &documentSection{
+		s:          s,
+		properties: <controls.NewSecondaryButton
+			            label="Properties"
+			            onClick={s.ui.openProperties}
+			            icon={<theme.Icon name="info" size={15} color="" />}
+		            />,
+		security:   <controls.NewSecondaryButton
+			            label="Password"
+			            onClick={s.ui.openSecurity}
+			            icon={<theme.Icon name="lock" size={15} color="" />}
+		            />,
+	}
+}
+
+// View returns the section for this frame.
+func (d *documentSection) View() giode.Element {
+	doc := d.s.doc.Doc()
+	w, h := doc.Pages[min(d.s.view.current, doc.PageCount()-1)].Size()
+	protection := "None"
+	if d.s.doc.Security.Enabled() {
+		protection = "Password on save"
+	}
+	rows := []giode.Element{
+		<infoRow label="File" value={d.s.doc.Name} />,
+		<infoRow label="Pages" value={fmt.Sprint(doc.PageCount())} />,
+		<infoRow label="Page size" value={formatPageSize(w, h)} />,
+		<infoRow label="Size" value={formatBytes(len(doc.Data))} />,
+		<infoRow label="Markup" value={fmt.Sprintf("%d item(s)", len(d.s.doc.Annots()))} />,
+		<infoRow label="Protection" value={protection} />,
+	}
+	if t := doc.Meta.Title; t != "" {
+		rows = append(rows[:1], append([]giode.Element{<infoRow label="Title" value={t} />}, rows[1:]...)...)
+	}
+	rows = append(rows, <row style={{Gap: 8, Padding: giode.Inset{Top: 6}}}>
+		                    {d.properties}
+		                    {d.security}
+	                    </row>)
+	return <components.Section title="Document">{...rows}</components.Section>
+}

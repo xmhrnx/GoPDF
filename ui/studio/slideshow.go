@@ -36,10 +36,17 @@ func (s *Studio) startSlideshow(from int) {
 	}
 	s.ui.viewer.blurFields()
 	s.drawing, s.moving = nil, nil
-	s.slides = slideshow{on: true, page: min(max(from, 0), s.pageCount()-1)}
+	s.slides = slideshow{on: true, tick: s.slides.tick + 1, page: min(max(from, 0), s.pageCount()-1)}
 	s.slides.restore, s.selected = s.selected, 0
 	s.slides.hint = true
-	time.AfterFunc(slideHintDelay, func() { s.win.Post(func() { s.slides.hint = false }) })
+	tick := s.slides.tick
+	time.AfterFunc(slideHintDelay, func() {
+		s.win.Post(func() {
+			if s.slides.tick == tick {
+				s.slides.hint = false
+			}
+		})
+	})
 	if !s.win.Fullscreen() {
 		s.slides.entered = true
 		s.win.SetFullscreen(true)
@@ -97,48 +104,3 @@ func (s *Studio) slideTo(p int) {
 }
 
 func (s *Studio) slideBy(d int) { s.slideTo(s.slides.page + d) }
-
-// slideSeconds is the auto-advance interval.
-func (s *Studio) slideSeconds() int {
-	if v := s.memory.prefs.SlideSeconds; v > 0 {
-		return v
-	}
-	return defaultSlideSeconds
-}
-
-// cycleSlideInterval moves to the next auto-advance interval.
-func (s *Studio) cycleSlideInterval() {
-	cur, next := s.slideSeconds(), slideIntervals[0]
-	for i, v := range slideIntervals {
-		if v == cur {
-			next = slideIntervals[(i+1)%len(slideIntervals)]
-		}
-	}
-	s.memory.setSlideSeconds(s, next)
-	s.scheduleSlide()
-}
-
-// toggleSlidePlay starts or pauses advancing on its own.
-func (s *Studio) toggleSlidePlay() {
-	if s.slides.page >= s.pageCount() {
-		s.slides.page = 0
-	}
-	s.slides.playing = !s.slides.playing
-	s.scheduleSlide()
-}
-
-// scheduleSlide restarts the auto-advance timer for the current slide.
-func (s *Studio) scheduleSlide() {
-	s.slides.tick++
-	if !s.slides.on || !s.slides.playing {
-		return
-	}
-	tick := s.slides.tick
-	time.AfterFunc(time.Duration(s.slideSeconds())*time.Second, func() {
-		s.win.Post(func() {
-			if s.slides.on && s.slides.playing && s.slides.tick == tick {
-				s.slideBy(1)
-			}
-		})
-	})
-}

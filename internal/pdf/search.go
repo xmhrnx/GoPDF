@@ -21,31 +21,33 @@ func FindInText(page int, text, query string, limit int) []Match {
 	if q == "" {
 		return nil
 	}
+	// Lowercasing preserves rune counts, but a rune may change byte width.
+	// Translate offsets into the original text only on pages with hits.
 	lower := strings.ToLower(text)
+	width := utf8.RuneCountInString(q)
+	var original []rune
 	var out []Match
-	for from := 0; len(out) < limit; {
-		i := strings.Index(lower[from:], q)
-		if i < 0 {
+	at := 0
+	for len(out) < limit {
+		before, after, found := strings.Cut(lower, q)
+		if !found {
 			break
 		}
-		at := from + i
-		out = append(out, Match{Page: page, Snippet: snippet(text, at, len(q))})
-		from = at + len(q)
+		if original == nil {
+			original = []rune(text)
+		}
+		at += utf8.RuneCountInString(before)
+		out = append(out, Match{Page: page, Snippet: snippet(original, at, width)})
+		at += width
+		lower = after
 	}
 	return out
 }
 
-func snippet(text string, at, n int) string {
-	start, end := at, at+n
-	for i := 0; i < snippetRadius && start > 0; i++ {
-		_, size := utf8.DecodeLastRuneInString(text[:start])
-		start -= size
-	}
-	for i := 0; i < snippetRadius && end < len(text); i++ {
-		_, size := utf8.DecodeRuneInString(text[end:])
-		end += size
-	}
-	s := strings.Join(strings.Fields(text[start:end]), " ")
+func snippet(text []rune, at, n int) string {
+	start := max(0, at-snippetRadius)
+	end := min(len(text), at+n+snippetRadius)
+	s := strings.Join(strings.Fields(string(text[start:end])), " ")
 	if start > 0 {
 		s = "…" + s
 	}

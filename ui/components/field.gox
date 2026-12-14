@@ -1,0 +1,15 @@
+package components
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"gopdf/ui/theme"
+)
+
+// Field stacks a label above a control.
+func Field(label string, control giode.Element) giode.Element {
+	return <stack style={{Gap: 6, Width: "fill"}}>
+		       <text style={theme.Label}>{label}</text>
+		       {control}
+	       </stack>
+}

@@ -3,6 +3,7 @@ package pdf
 import (
 	"bytes"
 	"fmt"
+	"testing"
 )
 
 // samplePDF builds a minimal valid PDF with n Letter pages, each saying
@@ -39,4 +40,27 @@ func samplePDF(n int) []byte {
 	}
 	fmt.Fprintf(&b, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", len(objs)+1, xref)
 	return b.Bytes()
+}
+
+func mustLoad(t *testing.T, data []byte) *Document {
+	t.Helper()
+	d, err := Load(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return d
+}
+
+func mustRenderer(t *testing.T, data []byte) *Renderer {
+	t.Helper()
+	r, err := NewRenderer(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := r.Close(); err != nil {
+			t.Errorf("close renderer: %v", err)
+		}
+	})
+	return r
 }

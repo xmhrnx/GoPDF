@@ -1,0 +1,74 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"gopdf/ui/theme"
+)
+
+// root is the whole window.
+func (v *views) root() giode.Element {
+	if v.s.slides.on && v.s.hasDoc() {
+		registerSlideShortcuts(v.s)
+		return <stack style={{Width: "fill", Height: "fill"}}>
+			       <v.slides.View />
+			       {v.s.toasts}
+		       </stack>
+	}
+	v.s.slides.on = false // its document was closed
+	registerShortcuts(v.s)
+	return <stack style={{Width: "fill", Height: "fill", Background: theme.Background}}>
+		       <v.menuRow.View />
+		       <visible if={v.s.hasDoc()}>
+			       <v.workspace />
+		       </visible>
+		       <visible if={!v.s.hasDoc()}>
+			       <v.welcome.View />
+		       </visible>
+		       {...v.menuRow.panels()}
+		       <dropOverlay visible={v.s.dragOver} />
+		       {v.pageMenu.menu}
+		       {v.password.dialog}
+		       {v.unsaved.dialog}
+		       {v.properties.dialog}
+		       {v.watermark.dialog}
+		       {v.pageNumbers.dialog}
+		       {v.security.dialog}
+		       {v.extract.dialog}
+		       {v.split.dialog}
+		       {v.shortcuts.dialog}
+		       {v.signer.dialog}
+		       {v.digitalIDs.dialog}
+		       {v.sigDetails.dialog}
+		       {v.unlockID.dialog}
+		       {v.confirm.dialog}
+		       {v.s.toasts}
+	       </stack>
+}
+
+func (v *views) workspace() giode.Element {
+	return <stack style={{Width: "fill", FlexGrow: 1}}>
+		       <v.tabs.View />
+		       <v.toolbar.View />
+		       <row style={{Width: "fill", FlexGrow: 1, Wrap: "nowrap", Align: "stretch"}}>
+			       <visible if={v.s.view.sidebar}>
+				       <v.sidebar.View />
+			       </visible>
+			       <v.viewer.View />
+			       <visible if={v.s.view.inspector}>
+				       <v.inspector.View />
+			       </visible>
+		       </row>
+		       <v.status.View />
+	       </stack>
+}
+
+// View is the window's view function.
+func (s *Studio) View() giode.Element {
+	// Escape and scrim clicks close the dialog without pressing Cancel.
+	if d := s.ui.password; !d.open && d.pending.data != nil {
+		d.dismiss()
+	}
+	s.syncRenderer()
+	return <s.ui.root />
+}

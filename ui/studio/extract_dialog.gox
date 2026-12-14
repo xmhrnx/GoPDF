@@ -1,0 +1,52 @@
+package studio
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/dialog"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+
+	"gopdf/ui/components"
+	"gopdf/ui/components/controls"
+	"gopdf/ui/components/dialogs"
+	"gopdf/ui/theme"
+)
+
+// extractDialog saves chosen pages as a new PDF.
+type extractDialog struct {
+	s       *Studio
+	open    bool
+	problem string
+	ranges  *input.Input
+	export  *giode.ButtonElement
+	cancel  *giode.ButtonElement
+	dialog  *dialog.Dialog
+}
+
+func newExtractDialog(s *Studio) *extractDialog {
+	d := &extractDialog{s: s}
+	d.ranges = <controls.NewTextInput placeholder="e.g. 1-3, 5, 8-" submit={func(string) { d.submit() }} />
+	d.export = <controls.NewPrimaryButton label="Extract" onClick={d.submit} />
+	d.cancel = <controls.NewSecondaryButton label="Cancel" onClick={func() { d.open = false }} />
+	d.dialog = <dialogs.NewDialog open={&d.open} content={d.content} />
+	return d
+}
+
+func (d *extractDialog) content() giode.Element {
+	body := <stack style={{Width: "fill", Gap: 8}}>
+		        <components.Field label={fmt.Sprintf("Pages (1–%d)", d.s.pageCount())}>{d.ranges}</components.Field>
+		        <visible if={d.problem != ""}>
+			        <text style={{FontSize: 12, Color: theme.Danger}}>{d.problem}</text>
+		        </visible>
+	        </stack>
+	return <dialogs.DialogFrame
+		       icon="file-output"
+		       title="Extract pages"
+		       subtitle="Saves the chosen pages, with their markup, as a new PDF. Pages are kept in the order you list them."
+		       body={body}
+	       >
+		       {d.cancel}
+		       {d.export}
+	       </dialogs.DialogFrame>
+}

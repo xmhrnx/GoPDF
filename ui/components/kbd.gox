@@ -1,0 +1,17 @@
+package components
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"gopdf/ui/theme"
+)
+
+// Kbd shows a keyboard shortcut spec ("Mod+S") the platform's way.
+func Kbd(spec string) giode.Element {
+	return <box style={{
+		       Padding: "2 6", BorderRadius: 5, Background: theme.Subtle,
+		       BorderWidth: 1, BorderColor: theme.Border,
+	       }}>
+		       <text style={{FontSize: 11, Color: theme.Muted, FontWeight: giode.FontWeightMedium}}>{giode.FormatShortcut(spec)}</text>
+	       </box>
+}

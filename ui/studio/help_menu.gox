@@ -1,0 +1,13 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+
+	"gopdf/ui/theme"
+)
+
+func newHelpMenu(s *Studio) *menu.Menu {
+	return <menu style={menuStyles} separatorColor={theme.Border} hoverColor={theme.Hover}>
+		       <iconItem icon={theme.MenuIcon("keyboard")} label="Keyboard Shortcuts" onClick={s.ui.openShortcuts} shortcut="Mod+/" />
+	       </menu>
+}

@@ -1,0 +1,29 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+
+	"gopdf/ui/theme"
+)
+
+func newViewMenu(s *Studio) *menu.Menu {
+	return <menu style={menuStyles} separatorColor={theme.Border} hoverColor={theme.Hover}>
+		       <iconItem icon={theme.MenuIcon("zoom-in")} label="Zoom In" onClick={func() { s.zoomBy(1) }} shortcut="Mod+=" />
+		       <iconItem icon={theme.MenuIcon("zoom-out")} label="Zoom Out" onClick={func() { s.zoomBy(-1) }} shortcut="Mod+-" />
+		       <iconItem icon={theme.MenuIcon("move-horizontal")} label="Fit Width" onClick={s.fitWidth} shortcut="Mod+0" />
+		       <item label="Actual Size" onClick={func() { s.setZoom(1) }} shortcut="Mod+1" />
+		       <separator />
+		       <iconItem icon={theme.MenuIcon("presentation")} label="Slide Show" onClick={func() { s.startSlideshow(0) }} shortcut="F5" />
+		       <item label="Slide Show from Current Page" onClick={func() { s.startSlideshow(s.view.current) }} shortcut="Shift+F5" />
+		       <separator />
+		       <checkItem label="Sidebar" checked={func() bool { return s.view.sidebar }} onClick={s.toggleSidebar} shortcut="Mod+B" />
+		       <checkItem
+			       label="Inspector"
+			       checked={func() bool { return s.view.inspector }}
+			       onClick={s.toggleInspector}
+			       shortcut="Mod+I"
+		       />
+		       <separator />
+		       <checkItem label="Dark Mode" checked={theme.IsDark} onClick={theme.ToggleMode} shortcut="Mod+Shift+D" />
+	       </menu>
+}

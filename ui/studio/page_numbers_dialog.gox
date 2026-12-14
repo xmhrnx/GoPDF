@@ -1,0 +1,54 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/dialog"
+	"github.com/xmhrnx/giode/v2/ui/components/segmented"
+
+	"gopdf/internal/pdf"
+	"gopdf/ui/components"
+	"gopdf/ui/components/controls"
+	"gopdf/ui/components/dialogs"
+)
+
+var (
+	numberFormats   = []string{"%p", "Page %p", "Page %p of %P", "%p / %P"}
+	numberPositions = []pdf.PageNumberPosition{pdf.BottomLeft, pdf.BottomCenter, pdf.BottomRight, pdf.TopLeft, pdf.TopCenter, pdf.TopRight}
+)
+
+// pageNumbersDialog stamps page numbers on every page.
+type pageNumbersDialog struct {
+	s        *Studio
+	open     bool
+	format   *segmented.Control
+	vertical *segmented.Control
+	align    *segmented.Control
+	apply    *giode.ButtonElement
+	cancel   *giode.ButtonElement
+	dialog   *dialog.Dialog
+}
+
+func newPageNumbersDialog(s *Studio) *pageNumbersDialog {
+	d := &pageNumbersDialog{s: s}
+	d.format = <controls.NewSegmented props={"1", "Page 1", "Page 1 of 9", "1 / 9"} />
+	d.format.SetSelected(2)
+	d.vertical = <controls.NewSegmented props={"Bottom", "Top"} />
+	d.align = <controls.NewSegmented props={"Left", "Center", "Right"} />
+	d.align.SetSelected(1)
+	d.apply = <controls.NewPrimaryButton label="Add Numbers" onClick={d.submit} />
+	d.cancel = <controls.NewSecondaryButton label="Cancel" onClick={func() { d.open = false }} />
+	d.dialog = <dialogs.NewDialog open={&d.open} content={d.content} />
+	return d
+}
+
+func (d *pageNumbersDialog) content() giode.Element {
+	body := <stack style={{Width: "fill", Gap: 14}}>
+		        <components.Field label="Format">{d.format}</components.Field>
+		        <components.Field label="Position">{d.vertical}</components.Field>
+		        <components.Field label="Alignment">{d.align}</components.Field>
+	        </stack>
+	return <dialogs.DialogFrame icon="hash" title="Add page numbers" subtitle="Numbers every page of the document." body={body}>
+		       {d.cancel}
+		       {d.apply}
+	       </dialogs.DialogFrame>
+}

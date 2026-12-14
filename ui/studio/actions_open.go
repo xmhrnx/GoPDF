@@ -15,10 +15,10 @@ import (
 
 // pendingOpen is an encrypted file waiting for its password.
 type pendingOpen struct {
-	data    []byte
-	path    string
-	name    string
-	replace bool // in place of the active document
+	data     []byte
+	path     string
+	name     string
+	password string
 }
 
 // openDialog asks for PDFs and opens each beside the open documents.
@@ -37,7 +37,7 @@ func (s *Studio) openDialog() {
 					s.showError(err)
 					return
 				}
-				s.openBytes(data, f.Path, f.Name, "", false)
+				s.openBytes(data, f.Path, f.Name)
 			})
 		}
 	}()
@@ -52,41 +52,54 @@ func (s *Studio) openPath(path string) {
 				s.showError(err)
 				return
 			}
-			s.openBytes(data, path, filepath.Base(path), "", false)
+			s.openBytes(data, path, filepath.Base(path))
 		})
 	}()
 }
 
-// openBytes parses data in the background and shows it in a new tab, or
-// in place of the active document with replace, asking for a password
-// first when the file is protected.
-func (s *Studio) openBytes(data []byte, path, name, password string, replace bool) {
+// Queue multi-file opens behind active edits, saves and password prompts.
+func (s *Studio) openBytes(data []byte, path, name string) {
+	s.pending = append(s.pending, pendingOpen{data: data, path: path, name: name})
+	s.openNext()
+}
+
+func (s *Studio) openNext() {
+	if len(s.pending) == 0 || !s.idle() || s.ui.password.open {
+		return
+	}
+	next := s.pending[0]
+	s.pending[0] = pendingOpen{}
+	s.pending = s.pending[1:]
+	s.parseDocument(next)
+}
+
+func (s *Studio) parseDocument(next pendingOpen) {
 	var doc *pdf.Document
-	s.busy = ""
-	s.runBackground("Opening "+name, func() error {
+	s.runBackground("Opening "+next.name, func() error {
 		var err error
-		doc, err = pdf.Open(data, password)
+		doc, err = pdf.Open(next.data, next.password)
 		if errors.Is(err, pdf.ErrPassword) {
-			s.win.Post(func() {
-				s.ui.password.ask(pendingOpen{data: data, path: path, name: name, replace: replace}, password != "")
-			})
+			doc = nil
 			return nil
 		}
 		return err
 	}, func() {
-		if doc != nil {
-			session := editor.NewSession(doc, path, name)
-			if doc.Encrypted {
-				// Saving keeps the file protected with the same password.
-				session.Security = editor.Security{UserPassword: password}
-			}
-			if replace {
-				s.replaceDocument(session)
-			} else {
-				s.addDocument(session)
-			}
+		if doc == nil {
+			wrong := next.password != ""
+			next.password = ""
+			s.ui.password.ask(next, wrong)
+			return
 		}
+		s.addDocument(openedSession(doc, next.path, next.name, next.password))
 	})
+}
+
+func openedSession(doc *pdf.Document, path, name, password string) *editor.Session {
+	session := editor.NewSession(doc, path, name)
+	if doc.Encrypted {
+		session.Security = editor.Security{UserPassword: password}
+	}
+	return session
 }
 
 // closeDocument closes the active document, asking about unsaved work.

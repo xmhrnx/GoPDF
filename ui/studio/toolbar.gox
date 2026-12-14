@@ -1,0 +1,103 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"gopdf/ui/components"
+	"gopdf/ui/components/controls"
+	"gopdf/ui/theme"
+)
+
+// toolbar is the strip under the title bar: file actions, history,
+// drawing tools and zoom.
+type toolbar struct {
+	s       *Studio
+	sidebar *controls.ToolButton
+	open    *controls.ToolButton
+	save    *controls.ToolButton
+	undo    *controls.ToolButton
+	redo    *controls.ToolButton
+	tools   []*controls.ToolButton
+	zoom    *zoomControl
+	slides  *controls.ToolButton
+}
+
+func newToolbar(s *Studio) *toolbar {
+	t := &toolbar{s: s, zoom: newZoomControl(s)}
+	t.sidebar = <controls.NewToolButton
+		            icon="panel-left"
+		            tip={"Toggle sidebar  (" + giode.FormatShortcut("Mod+B") + ")"}
+		            onClick={s.toggleSidebar}
+		            active={func() bool { return s.view.sidebar }}
+	            />
+	t.open = <controls.NewToolButton icon="folder-open" tip={"Open  (" + giode.FormatShortcut("Mod+O") + ")"} onClick={s.openDialog} />
+	t.save = <controls.NewToolButton
+		         icon="save"
+		         tip={"Save  (" + giode.FormatShortcut("Mod+S") + ")"}
+		         onClick={s.save}
+		         enabled={func() bool { return s.canEdit() && s.doc.Dirty() }}
+	         />
+	t.undo = <controls.NewToolButton
+		         icon="undo-2"
+		         tip={"Undo  (" + giode.FormatShortcut("Mod+Z") + ")"}
+		         onClick={s.undo}
+		         enabled={func() bool { return s.canEdit() && s.doc.CanUndo() }}
+	         />
+	t.redo = <controls.NewToolButton
+		         icon="redo-2"
+		         tip={"Redo  (" + giode.FormatShortcut("Mod+Shift+Z") + ")"}
+		         onClick={s.redo}
+		         enabled={func() bool { return s.canEdit() && s.doc.CanRedo() }}
+	         />
+	t.slides = <controls.NewToolButton icon="presentation" tip="Slide show  (F5)" onClick={func() { s.startSlideshow(0) }} />
+	for _, d := range tools {
+		tool := d.tool
+		b := <controls.NewToolButton
+			     icon={d.icon}
+			     tip={d.name + "  (" + d.key + ")"}
+			     onClick={func() { s.setTool(tool) }}
+			     active={func() bool { return s.tool == tool }}
+		     />
+		t.tools = append(t.tools, b)
+	}
+	return t
+}
+
+// View returns the toolbar for this frame.
+func (t *toolbar) View() giode.Element {
+	left := <row style={{Gap: 2, Align: "center", Wrap: "nowrap"}}>
+		        <t.sidebar.View />
+		        <components.VDivider height={20} />
+		        <t.open.View />
+		        <t.save.View />
+		        <components.VDivider height={20} />
+		        <t.undo.View />
+		        <t.redo.View />
+	        </row>
+	toolViews := make([]giode.Element, len(t.tools))
+	for i, b := range t.tools {
+		toolViews[i] = <b.View />
+	}
+	center := <row style={{
+		          Gap: 2, Align: "center", Wrap: "nowrap", Padding: 3,
+		          Background: theme.Subtle, BorderRadius: 11, BorderWidth: 1, BorderColor: theme.Border,
+	          }}>
+		          {...toolViews}
+	          </row>
+	bar := <row style={{
+		       Width: "fill", Height: theme.ToolbarHeight, Align: "center", Justify: "space-between",
+		       Wrap: "nowrap", Padding: "0 10", Background: theme.Surface,
+	       }}>
+		       {left}
+		       {center}
+		       <row style={{Gap: 2, Align: "center", Wrap: "nowrap"}}>
+			       <t.zoom.View />
+			       <components.VDivider height={20} />
+			       <t.slides.View />
+		       </row>
+	       </row>
+	return <stack style={{Width: "fill"}}>
+		       {bar}
+		       <components.HRule />
+	       </stack>
+}

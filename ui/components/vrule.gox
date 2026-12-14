@@ -1,0 +1,12 @@
+package components
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"gopdf/ui/theme"
+)
+
+// VRule is a full-height hairline between panels.
+func VRule() giode.Element {
+	return <box style={{Width: 1, Height: "fill", Background: theme.Border}} />
+}

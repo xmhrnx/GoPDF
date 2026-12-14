@@ -24,9 +24,11 @@ func baseName(name string) string { return strings.TrimSuffix(name, filepath.Ext
 // (which grants the opened file, not its folder), it writes the file in
 // place instead.
 func writeFileAtomic(path string, data []byte) error {
-	mode := os.FileMode(0o644)
+	mode := os.FileMode(0o600)
 	if info, err := os.Stat(path); err == nil {
 		mode = info.Mode().Perm()
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		return err
 	}
 	tmp, err := os.CreateTemp(filepath.Dir(path), ".gopdf-*")
 	if errors.Is(err, fs.ErrPermission) {
@@ -35,18 +37,16 @@ func writeFileAtomic(path string, data []byte) error {
 	if err != nil {
 		return err
 	}
+	defer os.Remove(tmp.Name())
 	if err := tmp.Chmod(mode); err != nil {
 		tmp.Close()
-		os.Remove(tmp.Name())
 		return err
 	}
 	if _, err := tmp.Write(data); err != nil {
 		tmp.Close()
-		os.Remove(tmp.Name())
 		return err
 	}
 	if err := tmp.Close(); err != nil {
-		os.Remove(tmp.Name())
 		return err
 	}
 	return os.Rename(tmp.Name(), path)

@@ -1,0 +1,33 @@
+package dialogs
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"gopdf/ui/theme"
+)
+
+// dialogWidth is the width of every dialog panel, in dp.
+const dialogWidth = 420
+
+// DialogFrame lays out a dialog: an icon badge and title, a short
+// explanation, the body and a row of actions aligned to the end.
+func DialogFrame(icon, title, subtitle string, body giode.Element, actions ...giode.Element) giode.Element {
+	header := <row style={{Gap: 12, Align: "center", Wrap: "nowrap"}}>
+		          <box style={{
+			          Width: 36, Height: 36, BorderRadius: 10, Background: theme.Selected,
+			          Align: "center", Justify: "center",
+		          }}>
+			          <theme.Icon name={icon} size={18} color={theme.Primary} />
+		          </box>
+		          <stack style={{Gap: 2, FlexGrow: 1}}>
+			          <text style={theme.Heading}>{title}</text>
+			          <text style={theme.BodyMute}>{subtitle}</text>
+		          </stack>
+	          </row>
+	footer := <row style={{Gap: 8, Justify: "end", Width: "fill", Wrap: "nowrap"}}>{...actions}</row>
+	return <stack style={{Width: dialogWidth, Gap: 18}}>
+		       {header}
+		       {body}
+		       {footer}
+	       </stack>
+}

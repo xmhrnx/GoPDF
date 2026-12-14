@@ -1,0 +1,59 @@
+package studio
+
+import (
+	"fmt"
+	"math"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"gopdf/ui/components"
+	"gopdf/ui/components/controls"
+	"gopdf/ui/theme"
+)
+
+// zoomControl shows the zoom level with buttons around it.
+type zoomControl struct {
+	s     *Studio
+	out   *controls.ToolButton
+	in    *controls.ToolButton
+	fit   *controls.ToolButton
+	level *giode.PressableElement
+}
+
+func newZoomControl(s *Studio) *zoomControl {
+	z := &zoomControl{s: s}
+	z.out = <controls.NewToolButton icon="zoom-out" tip="Zoom out" onClick={func() { s.zoomBy(-1) }} />
+	z.in = <controls.NewToolButton icon="zoom-in" tip="Zoom in" onClick={func() { s.zoomBy(1) }} />
+	z.fit = <controls.NewToolButton
+		        icon="move-horizontal"
+		        tip="Fit width"
+		        onClick={s.fitWidth}
+		        active={func() bool { return s.view.fitWidth }}
+	        />
+	z.level = <pressable content={z.levelContent} label="Actual size" onClick={func(giode.ClickEvent) { s.setZoom(1) }} />
+	return z
+}
+
+// View returns the control for this frame.
+func (z *zoomControl) View() giode.Element {
+	return <row style={{Gap: 2, Align: "center", Wrap: "nowrap"}}>
+		       <z.out.View />
+		       {z.level}
+		       <z.in.View />
+		       <components.VDivider height={20} />
+		       <z.fit.View />
+	       </row>
+}
+
+func (z *zoomControl) levelContent(st giode.PressState) giode.Element {
+	bg := "transparent"
+	if st.Hovered {
+		bg = theme.Hover
+	}
+	pct := fmt.Sprintf("%d%%", int(math.Round(z.s.effectiveZoom()*100)))
+	return <box style={{
+		       Width: 56, Height: 28, BorderRadius: 6, Background: bg, Align: "center", Justify: "center",
+	       }}>
+		       <text style={{FontSize: 12.5, Color: theme.TextColor, FontWeight: giode.FontWeightMedium}}>{pct}</text>
+	       </box>
+}

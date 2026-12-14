@@ -1,0 +1,72 @@
+package markup
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"gopdf/internal/annot"
+	"gopdf/internal/geom"
+	"gopdf/ui/theme"
+)
+
+const selectionPad = 4
+
+func f(v, z float64) float32 { return float32(v * z) }
+
+func segment(p *giode.Painter, a, b geom.Point, z float64, w float32, col string) {
+	p.Line(f(a.X, z), f(a.Y, z), f(b.X, z), f(b.Y, z), w, col)
+}
+
+func paintBox(p *giode.Painter, a annot.Annotation, z float64, sw float32, col string) {
+	r := a.Box()
+	if a.Filled {
+		p.Rect(f(r.Min.X, z), f(r.Min.Y, z), f(r.Dx(), z), f(r.Dy(), z), 0, col)
+	}
+	if sw > 0 && a.Kind == annot.Rect {
+		outline(p, r, z, sw, col)
+	}
+}
+
+func outline(p *giode.Painter, r geom.Rect, z float64, sw float32, col string) {
+	path := p.Path()
+	path.MoveTo(f(r.Min.X, z), f(r.Min.Y, z))
+	path.LineTo(f(r.Max.X, z), f(r.Min.Y, z))
+	path.LineTo(f(r.Max.X, z), f(r.Max.Y, z))
+	path.LineTo(f(r.Min.X, z), f(r.Max.Y, z))
+	path.Close()
+	path.Stroke(sw, col)
+}
+
+func paintEllipse(p *giode.Painter, r geom.Rect, z float64, filled bool, sw float32, col string) {
+	const k = 0.5522847498
+	cx, cy := f((r.Min.X+r.Max.X)/2, z), f((r.Min.Y+r.Max.Y)/2, z)
+	rx, ry := f(r.Dx()/2, z), f(r.Dy()/2, z)
+	path := p.Path()
+	path.MoveTo(cx+rx, cy)
+	path.CubeTo(cx+rx, cy+ry*k, cx+rx*k, cy+ry, cx, cy+ry)
+	path.CubeTo(cx-rx*k, cy+ry, cx-rx, cy+ry*k, cx-rx, cy)
+	path.CubeTo(cx-rx, cy-ry*k, cx-rx*k, cy-ry, cx, cy-ry)
+	path.CubeTo(cx+rx*k, cy-ry, cx+rx, cy-ry*k, cx+rx, cy)
+	path.Close()
+	if filled {
+		path.Fill(col)
+		return
+	}
+	path.Stroke(sw, col)
+}
+
+// Selection frames the selected markup with corner handles.
+func Selection(p *giode.Painter, b geom.Rect, z float64) {
+	pad := float32(selectionPad)
+	x0, y0 := f(b.Min.X, z)-pad, f(b.Min.Y, z)-pad
+	x1, y1 := f(b.Max.X, z)+pad, f(b.Max.Y, z)+pad
+	path := p.Path()
+	path.MoveTo(x0, y0)
+	path.LineTo(x1, y0)
+	path.LineTo(x1, y1)
+	path.LineTo(x0, y1)
+	path.Close()
+	path.Stroke(1.5, theme.Selection)
+	for _, c := range [][2]float32{{x0, y0}, {x1, y0}, {x1, y1}, {x0, y1}} {
+		p.Rect(c[0]-4, c[1]-4, 8, 8, 2, theme.Selection)
+		p.Rect(c[0]-2.5, c[1]-2.5, 5, 5, 1, "#ffffff")
+	}
+}

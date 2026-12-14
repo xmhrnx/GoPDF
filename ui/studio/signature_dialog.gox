@@ -1,0 +1,75 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/dialog"
+	"github.com/xmhrnx/giode/v2/ui/components/segmented"
+
+	"gopdf/ui/components"
+	"gopdf/ui/components/controls"
+	"gopdf/ui/components/dialogs"
+	"gopdf/ui/theme"
+)
+
+// Signature dialog modes, in segmented-control order.
+const (
+	modeDraw = iota
+	modeType
+)
+
+// signatureDialog creates a signature, drawn or typed, and saves it.
+type signatureDialog struct {
+	s       *Studio
+	open    bool
+	then    func() // runs once a signature is saved; nil to just pick the tool
+	signer  *signerPanel
+	problem string
+	mode    *segmented.Control
+	pad     *drawPad
+	typed   *typePanel
+	clear   *giode.ButtonElement
+	cancel  *giode.ButtonElement
+	save    *giode.ButtonElement
+	dialog  *dialog.Dialog
+}
+
+func newSignatureDialog(s *Studio) *signatureDialog {
+	d := &signatureDialog{s: s, signer: newSignerPanel(s), pad: newDrawPad(), typed: newTypePanel(s)}
+	d.mode = <controls.NewSegmented props={"Draw", "Type"} />
+	d.clear = <controls.NewSecondaryButton label="Clear" onClick={d.pad.clear} />
+	d.cancel = <controls.NewSecondaryButton label="Cancel" onClick={func() { d.open = false }} />
+	d.save = <controls.NewPrimaryButton label="Save Signature" onClick={d.submit} />
+	d.dialog = <dialogs.NewDialog open={&d.open} content={d.content} />
+	return d
+}
+
+func (d *signatureDialog) content() giode.Element {
+	typed := d.mode.Selected() == modeType
+	if typed && d.typed.name.Text() == "" && !d.typed.name.Focused() {
+		d.typed.name.SetText(d.signer.signerName())
+	}
+	body := <stack style={{Width: "fill", Gap: 14}}>
+		        <d.signer.View />
+		        <components.HRule />
+		        {d.mode}
+		        <visible if={typed}>
+			        <d.typed.View />
+		        </visible>
+		        <visible if={!typed}>
+			        <d.pad.View />
+		        </visible>
+		        <visible if={d.problem != ""}>
+			        <text style={{FontSize: 12, Color: theme.Danger}}>{d.problem}</text>
+		        </visible>
+	        </stack>
+	return <dialogs.DialogFrame
+		       icon="signature"
+		       title="New signature"
+		       subtitle="Who is signing, and how the signature looks. Saved on this computer, ready for any document."
+		       body={body}
+	       >
+		       <visible if={!typed}>{d.clear}</visible>
+		       {d.cancel}
+		       {d.save}
+	       </dialogs.DialogFrame>
+}

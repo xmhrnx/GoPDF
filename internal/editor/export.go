@@ -1,6 +1,7 @@
 package editor
 
 import (
+	"errors"
 	"fmt"
 
 	"gopdf/internal/annot"
@@ -33,6 +34,9 @@ func (sec Security) Enabled() bool { return sec.UserPassword != "" }
 func Export(s Snapshot, sec Security, signers Signers) ([]byte, error) {
 	plain, sealed := splitSealed(s.Annots)
 	for _, a := range sealed {
+		if err := checkPages(s, a.Page); err != nil {
+			return nil, err
+		}
 		if signers[a.Seal.ID] == nil {
 			return nil, LockedError{ID: a.Seal.ID}
 		}
@@ -93,6 +97,9 @@ func ExportPages(s Snapshot, pages []int) ([]byte, error) {
 
 // Split cuts the document into parts of at most every pages each.
 func Split(s Snapshot, every int) ([][]byte, error) {
+	if every <= 0 {
+		return nil, errors.New("pages per file must be positive")
+	}
 	var parts [][]byte
 	n := s.Doc.PageCount()
 	for start := 0; start < n; start += every {

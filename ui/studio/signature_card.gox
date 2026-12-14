@@ -1,0 +1,99 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"gopdf/internal/annot"
+	"gopdf/internal/signature"
+	"gopdf/ui/components/controls"
+	"gopdf/ui/theme"
+)
+
+// Preview size of a saved signature, in dp.
+const (
+	sigCardWidth  = 200
+	sigCardHeight = 56
+)
+
+// signatureCard is one saved signature: click to use it, × to delete it.
+type signatureCard struct {
+	s      *Studio
+	sig    signature.Signature
+	press  *giode.PressableElement
+	remove *controls.ToolButton
+	active bool
+}
+
+func newSignatureCard(s *Studio, sig signature.Signature) *signatureCard {
+	c := &signatureCard{s: s, sig: sig}
+	c.press = <pressable content={c.content} label="Use this signature" onClick={func(giode.ClickEvent) {
+		          s.memory.setSignature(s, sig.ID)
+		          s.setTool(Tool(annot.Signature))
+	          }} />
+	c.remove = <controls.NewToolButton icon="x" tip="Delete signature" onClick={func() { s.signatures.remove(s, sig.ID) }} compact={} />
+	return c
+}
+
+// View returns the card, highlighted when it is the one placed.
+func (c *signatureCard) View(active bool) giode.Element {
+	c.active = active
+	signer := "No digital ID: a mark only"
+	if info, ok := c.s.ids.info(c.sig.DigitalID); ok {
+		signer = "Signs as " + info.Identity.Name
+	}
+	return <stack style={{Width: "fill", Gap: 4}}>
+		       <row style={{Width: "fill", Gap: 4, Align: "center", Wrap: "nowrap"}}>
+			       {c.press}
+			       <c.remove.View />
+		       </row>
+		       <text style={theme.Caption}>{signer}</text>
+	       </stack>
+}
+
+func (c *signatureCard) content(st giode.PressState) giode.Element {
+	border := theme.Border
+	switch {
+	case c.active:
+		border = theme.Primary
+	case st.Hovered:
+		border = theme.Faint
+	}
+	sig := c.sig
+	return <box style={{
+		       Width: sigCardWidth, Height: sigCardHeight, Background: "#ffffff", BorderRadius: 8,
+		       BorderWidth: 1, BorderColor: border, Padding: "6 10",
+	       }}>
+		       <canvas style={{Width: "fill", Height: "fill"}} draw={func(p *giode.Painter) {
+			       w, h := p.Width(), p.Height()
+			       // Fit the signature's box into the card, keeping its shape.
+			       bw, bh := w, w/float32(sig.Aspect)
+			       if bh > h {
+				       bw, bh = h*float32(sig.Aspect), h
+			       }
+			       ox, oy := (w-bw)/2, (h-bh)/2
+			       for _, stroke := range sig.Strokes {
+				       if len(stroke) < 2 {
+					       continue
+				       }
+				       path := p.Path()
+				       path.MoveTo(ox+float32(stroke[0].X)*bw, oy+float32(stroke[0].Y)*bh)
+				       for _, u := range stroke[1:] {
+					       path.LineTo(ox+float32(u.X)*bw, oy+float32(u.Y)*bh)
+				       }
+				       path.Stroke(1.5, "#1e293b")
+			       }
+			       if len(sig.Fills) == 0 {
+				       return
+			       }
+			       path := p.Path()
+			       for _, poly := range sig.Fills {
+				       path.MoveTo(ox+float32(poly[0].X)*bw, oy+float32(poly[0].Y)*bh)
+				       for _, u := range poly[1:] {
+					       path.LineTo(ox+float32(u.X)*bw, oy+float32(u.Y)*bh)
+				       }
+				       path.Close()
+			       }
+			       path.Fill("#1e293b")
+		       }} />
+	       </box>
+}

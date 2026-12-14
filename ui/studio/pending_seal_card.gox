@@ -1,0 +1,40 @@
+package studio
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"gopdf/internal/annot"
+	"gopdf/ui/theme"
+)
+
+// pendingSealCard describes a signature that saving will seal: who will
+// sign, and why and where.
+func pendingSealCard(s *Studio, a annot.Annotation) giode.Element {
+	rows := []giode.Element{
+		<row style={{Gap: 10, Align: "center", Wrap: "nowrap"}}>
+			<theme.Icon name="badge-check" size={22} color={theme.Primary} />
+			<text style={{FontSize: 14, Color: theme.TextColor, FontWeight: giode.FontWeightSemiBold}}>Will be signed when you save</text>
+		</row>,
+	}
+	if info, ok := s.ids.info(a.Seal.ID); ok {
+		rows = append(rows, <infoRow label="Signed by" value={info.Identity.Name} />)
+		if info.Identity.Email != "" {
+			rows = append(rows, <infoRow label="Email" value={info.Identity.Email} />)
+		}
+		if info.Identity.Organization != "" {
+			rows = append(rows, <infoRow label="Organization" value={info.Identity.Organization} />)
+		}
+	} else {
+		rows = append(rows, <text style={{FontSize: 12, Color: theme.Danger}}>Its digital ID was deleted: choose another before saving.</text>)
+	}
+	if a.Seal.Reason != "" {
+		rows = append(rows, <infoRow label="Reason" value={a.Seal.Reason} />)
+	}
+	if a.Seal.Location != "" {
+		rows = append(rows, <infoRow label="Location" value={a.Seal.Location} />)
+	}
+	rows = append(rows, <infoRow label="Page" value={fmt.Sprint(a.Page + 1)} />)
+	return <detailsCard color="theme.primary" rows={rows} />
+}

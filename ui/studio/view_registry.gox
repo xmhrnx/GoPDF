@@ -1,0 +1,73 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+)
+
+// views holds every stateful view, created once.
+type views struct {
+	s *Studio
+
+	menuRow   *menuRow
+	tabs      *docTabStrip
+	toolbar   *toolbar
+	sidebar   *sidebar
+	search    *searchPanel
+	viewer    *viewer
+	inspector *inspector
+	status    *statusBar
+	welcome   *welcomeScreen
+	pageMenu  *pageMenu
+
+	password    *passwordDialog
+	unsaved     *unsavedDialog
+	properties  *propertiesDialog
+	watermark   *watermarkDialog
+	pageNumbers *pageNumbersDialog
+	security    *securityDialog
+	extract     *extractDialog
+	split       *splitDialog
+	shortcuts   *shortcutsDialog
+	signer      *signatureDialog
+
+	confirm    *confirmDialog
+	unlockID   *unlockIDDialog
+	digitalIDs *digitalIDsDialog
+	sigDetails *signatureDetailsDialog
+	sigBanner  *signaturesBanner
+	slides     *slideView
+}
+
+func newViews(s *Studio) *views {
+	v := &views{s: s}
+	s.ui = v
+	s.toasts = <toaster placement={giode.ToastBottomEnd} max={3} inset={giode.Inset{Bottom: 36, Right: 8}} />
+
+	v.pageMenu = <newPageMenu props={s} />
+	v.search = <newSearchPanel props={s} />
+	v.menuRow = <newMenuRow props={s} />
+	v.tabs = <newDocTabStrip props={s} />
+	v.toolbar = <newToolbar props={s} />
+	v.sidebar = <newSidebar props={s} />
+	v.viewer = <newViewer props={s} />
+	v.inspector = <newInspector props={s} />
+	v.status = <newStatusBar props={s} />
+	v.welcome = <newWelcomeScreen props={s} />
+	v.password = <newPasswordDialog props={s} />
+	v.unsaved = <newUnsavedDialog props={s} />
+	v.properties = <newPropertiesDialog props={s} />
+	v.watermark = <newWatermarkDialog props={s} />
+	v.pageNumbers = <newPageNumbersDialog props={s} />
+	v.security = <newSecurityDialog props={s} />
+	v.extract = <newExtractDialog props={s} />
+	v.split = <newSplitDialog props={s} />
+	v.shortcuts = <newShortcutsDialog props={s} />
+	v.signer = <newSignatureDialog props={s} />
+	v.confirm = <newConfirmDialog />
+	v.unlockID = <newUnlockIDDialog props={s} />
+	v.digitalIDs = <newDigitalIDsDialog props={s} />
+	v.sigDetails = <newSignatureDetailsDialog props={s} />
+	v.sigBanner = <newSignaturesBanner props={s} />
+	v.slides = <newSlideView props={s} />
+	return v
+}

@@ -1,0 +1,105 @@
+package studio
+
+import (
+	"math"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+)
+
+// Slide show layout, in dp.
+const (
+	slideRevealHeight = 140 // the bottom strip that shows the controls while hovered
+	slideControlsGap  = 28  // between the controls and the bottom edge
+)
+
+// slideBackdrop is the color around the slide.
+const slideBackdrop = "#000000"
+
+// slideView is the full-screen slide show: the page fitted to the
+// screen, a click to advance, and the controls along the bottom.
+type slideView struct {
+	s        *Studio
+	press    *giode.PressableElement // the slide: click for next, right-click for previous
+	reveal   *giode.PressableElement // the bottom strip
+	controls *slideControls
+	fade     *giode.TransitionElement // shows and hides the controls
+}
+
+func newSlideView(s *Studio) *slideView {
+	v := &slideView{s: s, controls: newSlideControls(s)}
+	v.fade = <transition child={<box />} kind={giode.FadeUp} duration={giode.TransitionFast} easing={giode.EaseOut} hidden={} />
+	v.press = <pressable
+		          content={func(giode.PressState) giode.Element { return <raw fn={v.layout} /> }}
+		          label="Slide"
+		          focusable={false}
+		          style={{Width: "fill", Height: "fill"}}
+		          onClick={func(giode.ClickEvent) { s.slideBy(1) }}
+		          onSecondaryClick={func(giode.ClickEvent) { s.slideBy(-1) }}
+	          />
+	v.reveal = <pressable
+		           content={v.revealContent}
+		           label="Slide show controls"
+		           focusable={false}
+		           style={{Width: "fill", Height: slideRevealHeight}}
+		           onClick={func(giode.ClickEvent) { s.slideBy(1) }}
+	           />
+	return v
+}
+
+// View returns the slide show for this frame.
+func (v *slideView) View() giode.Element {
+	overlay := <stack style={{
+		           Position: "absolute", Top: giode.Flush, Left: giode.Flush,
+		           Width: "fill", Height: "fill", Justify: "end",
+	           }}>
+		           {v.reveal}
+	           </stack>
+	return <box style={{Width: "fill", Height: "fill", Background: slideBackdrop}}>
+		       {v.press}
+		       {overlay}
+	       </box>
+}
+
+func (v *slideView) revealContent(st giode.PressState) giode.Element {
+	v.fade.Child(<v.controls.View />)
+	v.fade.SetVisible(st.Hovered || v.controls.hovered() || v.s.slides.hint)
+	return <stack style={{
+		       Width: "fill", Height: "fill", Align: "center", Justify: "end",
+		       Padding: giode.Inset{Bottom: slideControlsGap},
+	       }}>
+		       {v.fade}
+	       </stack>
+}
+
+// layout fits the slide into the space it is given.
+func (v *slideView) layout(gtx giode.Context) giode.Dimensions {
+	w, h := float64(giode.PxToDp(gtx.Constraints.Max.X)), float64(giode.PxToDp(gtx.Constraints.Max.Y))
+	slide := <box style={{Width: "fill", Height: "fill", Align: "center", Justify: "center"}}>
+		         <v.slide w={w} h={h} />
+	         </box>
+	return slide.Layout(gtx)
+}
+
+// slide is the current page scaled to fit w x h dp, or the closing
+// screen after the last page.
+func (v *slideView) slide(w, h float64) giode.Element {
+	s := v.s
+	n := s.pageCount()
+	if s.slides.page >= n {
+		return <text style={{FontSize: 15, Color: "#9ca3af"}}>End of slide show. Click to exit.</text>
+	}
+	p := s.slides.page
+	pw, ph := s.doc.Doc().Pages[p].Size()
+	z := math.Min(w/pw, h/ph)
+	if p+1 < n { // render the next slide ahead, so it shows at once
+		nw, nh := s.doc.Doc().Pages[p+1].Size()
+		s.pages.Get(pageKey(s, p+1, nw, nh, math.Min(w/nw, h/nh)))
+	}
+	iw, ih := int(math.Round(pw*z)), int(math.Round(ph*z))
+	return <box style={{Width: properties.Width(iw), Height: properties.Height(ih), Background: "#ffffff"}}>
+		       <pageImage s={s} page={p} w={iw} h={ih} pw={pw} ph={ph} z={z} />
+		       <markupLayer s={s} page={p} w={iw} h={ih} z={z} />
+		       {...textMarkup(s, p, z)}
+	       </box>
+}

@@ -1,0 +1,87 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/dialog"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+	"github.com/xmhrnx/giode/v2/ui/components/segmented"
+	"github.com/xmhrnx/giode/v2/ui/components/toggle"
+
+	"gopdf/internal/annot"
+	"gopdf/ui/components"
+	"gopdf/ui/components/controls"
+	"gopdf/ui/components/dialogs"
+	"gopdf/ui/theme"
+)
+
+var (
+	watermarkSizes     = []int{36, 60, 96}
+	watermarkAngles    = []int{0, 45, 90}
+	watermarkOpacities = []float64{0.15, 0.3, 0.5}
+)
+
+// watermarkDialog stamps text across every page.
+type watermarkDialog struct {
+	s        *Studio
+	open     bool
+	text     *input.Input
+	size     *segmented.Control
+	angle    *segmented.Control
+	opacity  *segmented.Control
+	onTop    *toggle.Switch
+	color    annot.Color
+	swatches []*controls.ColorSwatch
+	apply    *giode.ButtonElement
+	cancel   *giode.ButtonElement
+	dialog   *dialog.Dialog
+}
+
+func newWatermarkDialog(s *Studio) *watermarkDialog {
+	d := &watermarkDialog{s: s, color: annot.Swatches[1]}
+	d.text = <controls.NewTextInput placeholder="CONFIDENTIAL" />
+	d.size = <controls.NewSegmented props={"Small", "Medium", "Large"} />
+	d.size.SetSelected(1)
+	d.angle = <controls.NewSegmented props={"Flat", "Diagonal", "Vertical"} />
+	d.angle.SetSelected(1)
+	d.opacity = <controls.NewSegmented props={"Light", "Medium", "Strong"} />
+	d.opacity.SetSelected(1)
+	d.onTop = <giode.Input.Switch label="Draw over page content" style={{FontSize: 13, Color: theme.TextColor}} />
+	d.onTop.SetChecked(true)
+	for _, c := range annot.Swatches[:8] {
+		d.swatches = append(d.swatches, <controls.NewColorSwatch
+			                                color={c.Hex()}
+			                                selected={func() bool { return d.color == c }}
+			                                onPick={func() { d.color = c }}
+		                                />)
+	}
+	d.apply = <controls.NewPrimaryButton label="Add Watermark" onClick={d.submit} />
+	d.cancel = <controls.NewSecondaryButton label="Cancel" onClick={func() { d.open = false }} />
+	d.dialog = <dialogs.NewDialog open={&d.open} content={d.content} />
+	return d
+}
+
+func (d *watermarkDialog) content() giode.Element {
+	swatches := make([]giode.Element, len(d.swatches))
+	for i, sw := range d.swatches {
+		swatches[i] = <sw.View />
+	}
+	body := <stack style={{Width: "fill", Gap: 14}}>
+		        <components.Field label="Text">{d.text}</components.Field>
+		        <components.Field label="Size">{d.size}</components.Field>
+		        <components.Field label="Angle">{d.angle}</components.Field>
+		        <components.Field label="Opacity">{d.opacity}</components.Field>
+		        <components.Field label="Color">
+			        <row style={{Gap: 2}}>{...swatches}</row>
+		        </components.Field>
+		        {d.onTop}
+	        </stack>
+	return <dialogs.DialogFrame
+		       icon="stamp"
+		       title="Add watermark"
+		       subtitle="Stamps the text on every page. Undo removes it."
+		       body={body}
+	       >
+		       {d.cancel}
+		       {d.apply}
+	       </dialogs.DialogFrame>
+}

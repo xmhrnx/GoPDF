@@ -1,0 +1,15 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"gopdf/ui/theme"
+)
+
+// infoRow is a label and its value on one line.
+func infoRow(label, value string) giode.Element {
+	return <row style={{Width: "fill", Gap: 12, Wrap: "nowrap", Justify: "space-between"}}>
+		       <text style={theme.BodyMute}>{label}</text>
+		       <text style={{FontSize: 13, Color: theme.TextColor, MaxWidth: 160, TextOverflow: giode.TextOverflowEllipsis, TextAlign: giode.TextAlignEnd}}>{value}</text>
+	       </row>
+}

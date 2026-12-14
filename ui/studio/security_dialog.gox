@@ -1,0 +1,66 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/dialog"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+
+	"gopdf/internal/editor"
+	"gopdf/ui/components"
+	"gopdf/ui/components/controls"
+	"gopdf/ui/components/dialogs"
+	"gopdf/ui/theme"
+)
+
+// minPasswordLen is the shortest password accepted.
+const minPasswordLen = 4
+
+// securityDialog sets the password the file is encrypted with on save.
+type securityDialog struct {
+	s       *Studio
+	open    bool
+	problem string
+	user    *input.Input
+	confirm *input.Input
+	owner   *input.Input
+	apply   *giode.ButtonElement
+	remove  *giode.ButtonElement
+	cancel  *giode.ButtonElement
+	dialog  *dialog.Dialog
+}
+
+func newSecurityDialog(s *Studio) *securityDialog {
+	d := &securityDialog{s: s}
+	d.user = <controls.NewTextInput placeholder="Password to open the file" password={true} />
+	d.confirm = <controls.NewTextInput placeholder="Repeat the password" password={true} />
+	d.owner = <controls.NewTextInput placeholder="Optional, for changing permissions" password={true} />
+	d.apply = <controls.NewPrimaryButton label="Protect" onClick={d.submit} />
+	d.remove = <controls.NewSecondaryButton label="Remove Password" onClick={func() {
+		           d.open = false
+		           d.setSecurity(editor.Security{})
+	           }} />
+	d.cancel = <controls.NewSecondaryButton label="Cancel" onClick={func() { d.open = false }} />
+	d.dialog = <dialogs.NewDialog open={&d.open} content={d.content} />
+	return d
+}
+
+func (d *securityDialog) content() giode.Element {
+	body := <stack style={{Width: "fill", Gap: 12}}>
+		        <components.Field label="Password">{d.user}</components.Field>
+		        <components.Field label="Confirm password">{d.confirm}</components.Field>
+		        <components.Field label="Owner password">{d.owner}</components.Field>
+		        <visible if={d.problem != ""}>
+			        <text style={{FontSize: 12, Color: theme.Danger}}>{d.problem}</text>
+		        </visible>
+	        </stack>
+	return <dialogs.DialogFrame
+		       icon="lock"
+		       title="Password protection"
+		       subtitle="Encrypts the file with AES-256 when you save. Anyone opening it will need the password."
+		       body={body}
+	       >
+		       <visible if={d.s.hasDoc() && d.s.doc.Security.Enabled()}>{d.remove}</visible>
+		       {d.cancel}
+		       {d.apply}
+	       </dialogs.DialogFrame>
+}

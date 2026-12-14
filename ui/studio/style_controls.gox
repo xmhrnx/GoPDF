@@ -1,0 +1,97 @@
+package studio
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/colorpicker"
+	"github.com/xmhrnx/giode/v2/ui/components/numberinput"
+	"github.com/xmhrnx/giode/v2/ui/components/segmented"
+	"github.com/xmhrnx/giode/v2/ui/components/toggle"
+
+	"gopdf/internal/annot"
+	"gopdf/ui/components/controls"
+	"gopdf/ui/theme"
+)
+
+var strokeWidths = []float64{1, 2, 4, 8}
+
+// Number field steps.
+const (
+	fontSizeStep      = 1
+	signatureSizeStep = 10
+)
+
+// styleSection edits color, stroke, fill and sizes.
+type styleSection struct {
+	s          *Studio
+	swatches   []*controls.ColorSwatch
+	custom     *controls.HueSwatch
+	picker     *colorpicker.ColorPicker
+	showPicker bool
+	width      *segmented.Control
+	fill       *toggle.Switch
+	font       *numberinput.NumberInput
+	sigSize    *numberinput.NumberInput
+	copy       *giode.ButtonElement
+	remove     *giode.ButtonElement
+}
+
+func newStyleSection(s *Studio) *styleSection {
+	st := &styleSection{s: s}
+	for _, c := range annot.Swatches {
+		st.swatches = append(st.swatches, <controls.NewColorSwatch
+			                                  color={c.Hex()}
+			                                  selected={func() bool { return st.color() == c }}
+			                                  onPick={func() { s.setColor(c) }}
+		                                  />)
+	}
+	presets := make([]string, len(annot.Swatches))
+	for i, c := range annot.Swatches {
+		presets[i] = c.Hex()
+	}
+	st.custom = <controls.NewHueSwatch
+		            active={func() bool { return st.showPicker }}
+		            onClick={func() { st.showPicker = !st.showPicker }}
+	            />
+	st.picker = <giode.Input.Color value={annot.DefaultStyle.Color.Hex()} style={{Width: "fill"}} presets={presets...} onChange={func(hex string) {
+		            if c, ok := annot.ParseHex(hex); ok {
+			            s.setColorLive(c)
+		            }
+	            }} />
+	labels := make([]string, len(strokeWidths))
+	for i, w := range strokeWidths {
+		labels[i] = fmt.Sprintf("%g pt", w)
+	}
+	st.width = <controls.NewSegmented props={labels...} onChange={func(i int) { s.setStrokeWidth(strokeWidths[i]) }} />
+	st.fill = <giode.Input.Switch label="Fill shape" style={{FontSize: 13, Color: theme.TextColor}} onChange={s.setFilled} />
+	st.font = <giode.Input.Number
+		          value={annot.DefaultStyle.FontSize}
+		          style={{Width: "fill", FontSize: 13}}
+		          range={annot.MinFontSize, annot.MaxFontSize}
+		          step={fontSizeStep}
+		          decimals={1}
+		          label="Font size"
+		          onChange={s.setFontSize}
+	          />
+	st.sigSize = <giode.Input.Number
+		             value={annot.DefaultStyle.Size}
+		             style={{Width: "fill", FontSize: 13}}
+		             range={annot.MinSignatureSize, annot.MaxSignatureSize}
+		             step={signatureSizeStep}
+		             decimals={0}
+		             label="Signature width"
+		             onChange={s.setSignatureSize}
+	             />
+	st.copy = <controls.NewSecondaryButton
+		          label="Duplicate"
+		          onClick={s.duplicateSelection}
+		          icon={<theme.Icon name="copy" size={15} color="" />}
+	          />
+	st.remove = <controls.NewSecondaryButton
+		            label="Delete"
+		            onClick={s.deleteSelected}
+		            icon={<theme.Icon name="trash-2" size={15} color="" />}
+	            />
+	return st
+}

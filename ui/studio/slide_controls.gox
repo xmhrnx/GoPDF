@@ -1,0 +1,82 @@
+package studio
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"gopdf/ui/components"
+	"gopdf/ui/components/controls"
+	"gopdf/ui/theme"
+)
+
+// slideControls is the floating bar of a slide show: previous, the
+// slide number, next, auto-advance and exit.
+type slideControls struct {
+	s        *Studio
+	prev     *controls.ToolButton
+	next     *controls.ToolButton
+	play     *controls.ToolButton
+	interval *controls.TextToolButton
+	exit     *controls.ToolButton
+}
+
+func newSlideControls(s *Studio) *slideControls {
+	c := &slideControls{s: s}
+	c.prev = <controls.NewToolButton
+		         icon="chevron-left"
+		         tip="Previous  (←)"
+		         onClick={func() { s.slideBy(-1) }}
+		         enabled={func() bool { return s.slides.page > 0 }}
+	         />
+	c.next = <controls.NewToolButton icon="chevron-right" tip="Next  (→)" onClick={func() { s.slideBy(1) }} />
+	c.play = <controls.NewToolButton
+		         icon="play"
+		         tip="Play automatically  (P)"
+		         onClick={s.toggleSlidePlay}
+		         active={func() bool { return s.slides.playing }}
+	         />
+	c.interval = <controls.NewTextToolButton
+		             label={func() string { return fmt.Sprintf("%d s", s.slideSeconds()) }}
+		             tip="Time per slide"
+		             onClick={s.cycleSlideInterval}
+	             />
+	c.exit = <controls.NewToolButton icon="x" tip="End slide show  (Esc)" onClick={s.stopSlideshow} />
+	return c
+}
+
+// hovered reports whether the pointer is over one of the buttons,
+// which the strip beneath doesn't count as its own hover.
+func (c *slideControls) hovered() bool {
+	return c.prev.Hovered() || c.next.Hovered() || c.play.Hovered() || c.interval.Hovered() || c.exit.Hovered()
+}
+
+// View returns the bar for this frame.
+func (c *slideControls) View() giode.Element {
+	if c.s.slides.playing {
+		c.play.SetIcon("pause")
+	} else {
+		c.play.SetIcon("play")
+	}
+	n := c.s.pageCount()
+	label := fmt.Sprintf("%d / %d", min(c.s.slides.page+1, n), n)
+	if c.s.slides.page >= n {
+		label = "End"
+	}
+	return <row style={{
+		       Gap: 2, Align: "center", Wrap: "nowrap", Padding: 4,
+		       Background: theme.Surface, BorderRadius: theme.RadiusLarge, BorderWidth: 1, BorderColor: theme.Border,
+		       BoxShadow: giode.BoxShadow{Y: 6, Blur: 24, Color: "#00000059"},
+	       }}>
+		       <c.prev.View />
+		       <box style={{MinWidth: 64, Justify: "center", Align: "center"}}>
+			       <text style={theme.Label}>{label}</text>
+		       </box>
+		       <c.next.View />
+		       <components.VDivider height={20} />
+		       <c.play.View />
+		       <c.interval.View />
+		       <components.VDivider height={20} />
+		       <c.exit.View />
+	       </row>
+}

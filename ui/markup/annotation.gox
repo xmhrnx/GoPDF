@@ -1,0 +1,76 @@
+package markup
+
+import (
+	"fmt"
+	"github.com/xmhrnx/giode/v2"
+	"gopdf/internal/annot"
+	"gopdf/internal/pdf"
+)
+
+// rgba returns the annotation's color with its opacity as CSS hex.
+func rgba(a annot.Annotation) string {
+	return fmt.Sprintf("%s%02x", a.Color.Hex(), uint8(a.Opacity*255))
+}
+
+// Paint draws a single annotation at zoom z.
+func Paint(p *giode.Painter, a annot.Annotation, z float64) {
+	col, sw := rgba(a), float32(a.Width*z)
+	switch {
+	case a.Kind == annot.Text:
+		return
+	case a.Kind == annot.Signature:
+		paintSignature(p, a, z, sw, col)
+	case a.Kind.Freehand():
+		path := p.Path()
+		path.MoveTo(f(a.Points[0].X, z), f(a.Points[0].Y, z))
+		for _, pt := range a.Points[1:] {
+			path.LineTo(f(pt.X, z), f(pt.Y, z))
+		}
+		path.Stroke(sw, col)
+	case a.Kind == annot.Ellipse:
+		paintEllipse(p, a.Box(), z, a.Filled, sw, col)
+	case a.Kind.Boxed():
+		paintBox(p, a, z, sw, col)
+	case a.Kind == annot.Arrow:
+		from, to := a.Points[0], a.Points[len(a.Points)-1]
+		segment(p, from, to, z, sw, col)
+		for _, h := range pdf.ArrowHead(from, to, a.Width) {
+			segment(p, h, to, z, sw, col)
+		}
+	default:
+		segment(p, a.Points[0], a.Points[len(a.Points)-1], z, sw, col)
+	}
+}
+
+func paintSignature(p *giode.Painter, a annot.Annotation, z float64, sw float32, col string) {
+	for _, st := range a.Strokes {
+		if len(st) < 2 {
+			continue
+		}
+		path := p.Path()
+		first := a.StrokePoint(st[0])
+		path.MoveTo(f(first.X, z), f(first.Y, z))
+		for _, u := range st[1:] {
+			pt := a.StrokePoint(u)
+			path.LineTo(f(pt.X, z), f(pt.Y, z))
+		}
+		path.Stroke(sw, col)
+	}
+	if len(a.Fills) == 0 {
+		return
+	}
+	path := p.Path()
+	for _, poly := range a.Fills {
+		if len(poly) < 3 {
+			continue
+		}
+		first := a.StrokePoint(poly[0])
+		path.MoveTo(f(first.X, z), f(first.Y, z))
+		for _, u := range poly[1:] {
+			pt := a.StrokePoint(u)
+			path.LineTo(f(pt.X, z), f(pt.Y, z))
+		}
+		path.Close()
+	}
+	path.Fill(col)
+}

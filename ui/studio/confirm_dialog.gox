@@ -1,0 +1,39 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/dialog"
+
+	"gopdf/ui/components/controls"
+	"gopdf/ui/components/dialogs"
+)
+
+// confirmDialog asks before an action with consequences.
+type confirmDialog struct {
+	open    bool
+	icon    string
+	title   string
+	message string
+	then    func()
+	ok      *giode.ButtonElement
+	cancel  *giode.ButtonElement
+	dialog  *dialog.Dialog
+}
+
+func newConfirmDialog() *confirmDialog {
+	d := &confirmDialog{}
+	d.ok = <controls.NewPrimaryButton label="OK" onClick={func() {
+		       d.open = false
+		       d.then()
+	       }} />
+	d.cancel = <controls.NewSecondaryButton label="Cancel" onClick={func() { d.open = false }} />
+	d.dialog = <dialogs.NewDialog open={&d.open} content={d.content} />
+	return d
+}
+
+func (d *confirmDialog) content() giode.Element {
+	return <dialogs.DialogFrame icon={d.icon} title={d.title} subtitle={d.message} body={<box />}>
+		       {d.cancel}
+		       {d.ok}
+	       </dialogs.DialogFrame>
+}

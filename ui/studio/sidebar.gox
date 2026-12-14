@@ -1,0 +1,48 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/segmented"
+
+	"gopdf/ui/components"
+	"gopdf/ui/components/controls"
+	"gopdf/ui/theme"
+)
+
+// sidebar is the left panel: page thumbnails, outline or search.
+type sidebar struct {
+	s       *Studio
+	tabs    *segmented.Control
+	thumbs  *thumbnailList
+	outline *outlinePanel
+}
+
+func newSidebar(s *Studio) *sidebar {
+	sb := &sidebar{s: s, thumbs: newThumbnailList(s), outline: newOutlinePanel(s)}
+	sb.tabs = <controls.NewSegmented props={"Pages", "Outline", "Find"} onChange={func(i int) { s.view.tab = sidebarTab(i) }} />
+	return sb
+}
+
+// syncTab shows the tab chosen elsewhere (a shortcut).
+func (sb *sidebar) syncTab() { sb.tabs.SetSelected(int(sb.s.view.tab)) }
+
+// View returns the panel for this frame.
+func (sb *sidebar) View() giode.Element {
+	var body giode.Element
+	switch sb.s.view.tab {
+	case tabOutline:
+		body = <sb.outline.View />
+	case tabSearch:
+		body = <sb.s.ui.search.View />
+	default:
+		body = <sb.thumbs.View />
+	}
+	panel := <stack style={{Width: theme.SidebarWidth, Height: "fill", Background: theme.Surface}}>
+		         <box style={{Width: "fill", Padding: 10}}>{sb.tabs}</box>
+		         <box style={{Width: "fill", FlexGrow: 1}}>{body}</box>
+	         </stack>
+	return <row style={{Height: "fill", Wrap: "nowrap"}}>
+		       {panel}
+		       <components.VRule />
+	       </row>
+}

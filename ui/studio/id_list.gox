@@ -1,0 +1,20 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"gopdf/ui/theme"
+)
+
+// idList shows the stored digital IDs, each with a delete button.
+func idList(s *Studio) giode.Element {
+	if len(s.ids.list) == 0 {
+		return <text style={theme.Caption}>No digital IDs yet. Create one below, or import one you already have.</text>
+	}
+	rows := make([]giode.Element, 0, len(s.ids.list))
+	for _, info := range s.ids.list {
+		row := giode.Keyed("digital-id", info.Fingerprint, func() *idRow { return newIDRow(s, info) })
+		rows = append(rows, <row.View />)
+	}
+	return <stack style={{Width: "fill", Gap: 6}}>{...rows}</stack>
+}

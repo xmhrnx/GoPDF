@@ -1,0 +1,14 @@
+package controls
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/segmented"
+
+	"gopdf/ui/theme"
+)
+
+// NewSegmented returns a full-width segmented control in the app's style.
+func NewSegmented(options ...string) *segmented.Control {
+	return <Input.Segmented props={options...} styles={{
+		       Width: -1, FontSize: 12, Background: theme.Subtle, BorderColor: theme.Surface, Color: theme.TextColor,
+	       }} />
+}

@@ -1,0 +1,38 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+
+	"gopdf/ui/theme"
+)
+
+// newPageMenuBar is the title bar's Page menu; it acts on the current page.
+func newPageMenuBar(s *Studio) *menu.Menu {
+	cur := func(fn func(int)) func() { return func() { fn(s.view.current) } }
+	rotateAll := <menu style={menuStyles} separatorColor={theme.Border} hoverColor={theme.Hover}>
+		             <item label="Clockwise" onClick={func() { s.rotateAll(true) }} />
+		             <item label="Counter-clockwise" onClick={func() { s.rotateAll(false) }} />
+	             </menu>
+	return <menu style={menuStyles} separatorColor={theme.Border} hoverColor={theme.Hover}>
+		       <iconItem
+			       icon={theme.MenuIcon("rotate-cw")}
+			       label="Rotate Clockwise"
+			       onClick={cur(func(p int) { s.rotatePage(p, true) })}
+			       shortcut="Mod+R"
+		       />
+		       <iconItem
+			       icon={theme.MenuIcon("rotate-ccw")}
+			       label="Rotate Counter-clockwise"
+			       onClick={cur(func(p int) { s.rotatePage(p, false) })}
+			       shortcut="Mod+Shift+R"
+		       />
+		       <subMenu label="Rotate All Pages" menu={rotateAll} />
+		       <separator />
+		       <iconItem icon={theme.MenuIcon("copy")} label="Duplicate Page" onClick={cur(s.duplicatePage)} />
+		       <iconItem icon={theme.MenuIcon("file-plus-2")} label="Insert Blank Page After" onClick={cur(s.insertBlankPage)} />
+		       <iconItem icon={theme.MenuIcon("arrow-up")} label="Move Page Up" onClick={cur(func(p int) { s.movePage(p, p-1) })} />
+		       <iconItem icon={theme.MenuIcon("arrow-down")} label="Move Page Down" onClick={cur(func(p int) { s.movePage(p, p+1) })} />
+		       <separator />
+		       <iconItem icon={theme.MenuIcon("trash-2")} label="Delete Page" onClick={cur(s.deletePage)} shortcut="Mod+Backspace" />
+	       </menu>
+}

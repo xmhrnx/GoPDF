@@ -1,0 +1,55 @@
+package studio
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"gopdf/ui/components/controls"
+	"gopdf/ui/theme"
+)
+
+// signaturesBanner tells, above the pages, whether the document is signed
+// and whether its signatures hold, as PDF readers do.
+type signaturesBanner struct {
+	s       *Studio
+	details *giode.ButtonElement
+}
+
+func newSignaturesBanner(s *Studio) *signaturesBanner {
+	b := &signaturesBanner{s: s}
+	b.details = <controls.NewSecondaryButton label="Signature Details" onClick={func() {
+		            s.ui.sigDetails.showAll()
+	            }} />
+	return b
+}
+
+// View returns the banner, or nothing when the document isn't signed.
+func (b *signaturesBanner) View() giode.Element {
+	all := b.s.doc.Doc().Signatures
+	level, signed := worstStatus(all)
+	if signed == 0 {
+		return <box style={{Display: giode.DisplayNone}} />
+	}
+	text := fmt.Sprintf("Signed, %d signature(s): all valid.", signed)
+	switch level {
+	case sealUnverified:
+		text = fmt.Sprintf("Signed, %d signature(s): the document hasn't changed, but a signer's identity isn't verified.", signed)
+	case sealBroken:
+		text = "At least one signature is invalid: the document changed after it was signed."
+	}
+	if b.s.doc.SignaturesAtRisk() > 0 {
+		text += " Saving your changes will invalidate the signatures."
+	}
+	color := sealColor(level)
+	return <row style={{
+		       Width: "fill", Gap: 10, Align: "center", Wrap: "nowrap", Padding: "8 14",
+		       Background: giode.Mix(color, "theme.surface", 0.12), BorderWidth: 0,
+	       }}>
+		       <theme.Icon name={sealIcon(level)} size={18} color={color} />
+		       <box style={{FlexGrow: 1}}>
+			       <text style={{FontSize: 12.5, Color: theme.TextColor}}>{text}</text>
+		       </box>
+		       {b.details}
+	       </row>
+}

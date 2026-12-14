@@ -1,0 +1,48 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"gopdf/internal/digitalid"
+	"gopdf/ui/components/controls"
+	"gopdf/ui/theme"
+)
+
+// idRow is one stored digital ID.
+type idRow struct {
+	info   digitalid.Info
+	remove *controls.ToolButton
+}
+
+func newIDRow(s *Studio, info digitalid.Info) *idRow {
+	r := &idRow{info: info}
+	r.remove = <controls.NewToolButton icon="trash-2" tip="Delete this digital ID" onClick={func() {
+		           s.ui.confirm.ask("trash-2", "Delete digital ID?",
+			           "Signatures already made with it stay valid, but you won't be able to sign as "+info.Identity.Name+" with it again.",
+			           "Delete", func() { s.ids.remove(s, info.Fingerprint) })
+	           }} compact={} />
+	return r
+}
+
+// View returns the row for this frame.
+func (r *idRow) View() giode.Element {
+	who := r.info.Identity.Name
+	if r.info.Identity.Email != "" {
+		who += " · " + r.info.Identity.Email
+	}
+	issuer := "Self-signed"
+	if !r.info.SelfSigned {
+		issuer = "Issued by " + r.info.Issuer
+	}
+	return <row style={{
+		       Width: "fill", Gap: 10, Align: "center", Wrap: "nowrap", Padding: "8 12",
+		       BorderRadius: 10, BorderWidth: 1, BorderColor: theme.Border,
+	       }}>
+		       <theme.Icon name="badge-check" size={18} color={theme.Primary} />
+		       <stack style={{Gap: 2, FlexGrow: 1}}>
+			       <text style={{FontSize: 13, Color: theme.TextColor, FontWeight: giode.FontWeightMedium, TextOverflow: giode.TextOverflowEllipsis}}>{who}</text>
+			       <text style={theme.Caption}>{issuer + " · valid until " + r.info.NotAfter.Format("Jan 2006")}</text>
+		       </stack>
+		       <r.remove.View />
+	       </row>
+}

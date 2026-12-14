@@ -1,0 +1,112 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/dialog"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+	"github.com/xmhrnx/giode/v2/ui/components/segmented"
+
+	"gopdf/internal/digitalid"
+	"gopdf/ui/components"
+	"gopdf/ui/components/controls"
+	"gopdf/ui/components/dialogs"
+	"gopdf/ui/theme"
+)
+
+// Digital ID dialog modes.
+const (
+	idModeCreate = iota
+	idModeImport
+)
+
+// digitalIDsDialog lists the digital IDs and creates or imports them.
+type digitalIDsDialog struct {
+	s        *Studio
+	open     bool
+	problem  string
+	then     func(digitalid.Info) // runs with a new ID, when opened to get one
+	mode     *segmented.Control
+	name     *input.Input
+	email    *input.Input
+	org      *input.Input
+	pass     *input.Input
+	confirm  *input.Input
+	file     []byte
+	choose   *giode.ButtonElement
+	fileName string
+	done     *giode.ButtonElement
+	add      *giode.ButtonElement
+	dialog   *dialog.Dialog
+}
+
+func newDigitalIDsDialog(s *Studio) *digitalIDsDialog {
+	d := &digitalIDsDialog{s: s}
+	d.mode = <controls.NewSegmented props={"Create new", "Import .p12 / .pfx"} />
+	d.name = <controls.NewTextInput placeholder="Full name, as it should appear" />
+	d.email = <controls.NewTextInput placeholder="name@example.com" keyboard={giode.KeyboardEmail} />
+	d.org = <controls.NewTextInput placeholder="Optional" />
+	d.pass = <controls.NewTextInput placeholder="At least 6 characters" password={true} />
+	d.confirm = <controls.NewTextInput placeholder="Repeat the password" password={true} />
+	d.choose = <controls.NewSecondaryButton
+		           label="Choose File…"
+		           onClick={d.pickFile}
+		           icon={<theme.Icon name="folder-open" size={15} color="" />}
+	           />
+	d.add = <controls.NewPrimaryButton label="Add Digital ID" onClick={d.submit} />
+	d.done = <controls.NewSecondaryButton label="Close" onClick={func() { d.open = false }} />
+	d.dialog = <dialogs.NewDialog open={&d.open} content={d.content} />
+	return d
+}
+
+func (d *digitalIDsDialog) content() giode.Element {
+	var form giode.Element
+	if d.mode.Selected() == idModeImport {
+		file := "No file chosen"
+		if d.fileName != "" {
+			file = d.fileName
+		}
+		form = <stack style={{Width: "fill", Gap: 12}}>
+			       <row style={{Gap: 10, Align: "center"}}>
+				       {d.choose}
+				       <text style={theme.Caption}>{file}</text>
+			       </row>
+			       <components.Field label="Password of the file">{d.pass}</components.Field>
+			       <text style={theme.Caption}>IDs from a certificate authority are trusted by other PDF readers.</text>
+		       </stack>
+	} else {
+		form = <stack style={{Width: "fill", Gap: 12}}>
+			       <components.Field label="Name">{d.name}</components.Field>
+			       <components.Field label="Email">{d.email}</components.Field>
+			       <components.Field label="Organization">{d.org}</components.Field>
+			       <row style={{Width: "fill", Gap: 8, Wrap: "nowrap"}}>
+				       <box style={{FlexGrow: 1}}>
+					       <components.Field label="Password">{d.pass}</components.Field>
+				       </box>
+				       <box style={{FlexGrow: 1}}>
+					       <components.Field label="Confirm">{d.confirm}</components.Field>
+				       </box>
+			       </row>
+			       <text style={theme.Caption}>A self-signed ID: readers see who signed and that nothing changed, but can't verify your identity unless they trust your certificate.</text>
+		       </stack>
+	}
+
+	body := <stack style={{Width: "fill", Gap: 14}}>
+		        <idList
+			        s={d.s}
+		        />
+		        {d.mode}
+		        {form}
+		        <visible if={d.problem != ""}>
+			        <text style={{FontSize: 12, Color: theme.Danger}}>{d.problem}</text>
+		        </visible>
+	        </stack>
+	return <dialogs.DialogFrame
+		       icon="badge-check"
+		       title="Digital IDs"
+		       subtitle="A digital ID signs documents in your name. It's stored on this computer, protected by its password."
+		       body={body}
+	       >
+		       {d.done}
+		       {d.add}
+	       </dialogs.DialogFrame>
+}

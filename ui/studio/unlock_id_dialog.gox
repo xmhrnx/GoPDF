@@ -1,0 +1,52 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/dialog"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+
+	"gopdf/internal/digitalid"
+	"gopdf/ui/components/controls"
+	"gopdf/ui/components/dialogs"
+	"gopdf/ui/theme"
+)
+
+// unlockIDDialog asks for a digital ID's password before signing.
+type unlockIDDialog struct {
+	s       *Studio
+	open    bool
+	info    digitalid.Info
+	then    func()
+	problem string
+	field   *input.Input
+	ok      *giode.ButtonElement
+	cancel  *giode.ButtonElement
+	dialog  *dialog.Dialog
+}
+
+func newUnlockIDDialog(s *Studio) *unlockIDDialog {
+	d := &unlockIDDialog{s: s}
+	d.field = <controls.NewTextInput placeholder="Password" password={true} submit={func(string) { d.submit() }} />
+	d.ok = <controls.NewPrimaryButton label="Unlock and Sign" onClick={d.submit} />
+	d.cancel = <controls.NewSecondaryButton label="Cancel" onClick={func() { d.open = false }} />
+	d.dialog = <dialogs.NewDialog open={&d.open} content={d.content} />
+	return d
+}
+
+func (d *unlockIDDialog) content() giode.Element {
+	body := <stack style={{Width: "fill", Gap: 8}}>
+		        {d.field}
+		        <visible if={d.problem != ""}>
+			        <text style={{FontSize: 12, Color: theme.Danger}}>{d.problem}</text>
+		        </visible>
+	        </stack>
+	return <dialogs.DialogFrame
+		       icon="key-round"
+		       title={"Sign as " + d.info.Identity.Name}
+		       subtitle="Enter the password of this digital ID. It stays unlocked until you quit GoPDF."
+		       body={body}
+	       >
+		       {d.cancel}
+		       {d.ok}
+	       </dialogs.DialogFrame>
+}
