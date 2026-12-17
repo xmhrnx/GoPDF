@@ -71,7 +71,7 @@ func sealAppearance(mark annot.Annotation, rotate int, w, h float64) []byte {
 	m.Translate(geom.Point{}.Sub(m.Box().Min))
 	m.Seal = nil
 	field := PageInfo{Box: geom.Rect{Max: geom.Point{X: w, Y: h}}, Rotate: rotate}
-	content := writeAnnotations([]annot.Annotation{m}, field.displayMatrix(), func(float64) string { return "" })
+	content := writeAnnotations([]annot.Annotation{m}, field.displayMatrix(), func(float64) string { return "" }, nil)
 	var b bytes.Buffer
 	fmt.Fprintf(&b, "<<\n/Type /XObject\n/Subtype /Form\n/BBox [0 0 %s %s]\n/Matrix [1 0 0 1 0 0]\n/Resources << >>\n/FormType 1\n/Length %d\n>>\nstream\n",
 		num(w), num(h), len(content))

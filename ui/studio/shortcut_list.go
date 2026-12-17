@@ -18,6 +18,9 @@ var shortcutGroups = []struct {
 		{"Mod+D", "Duplicate selection or page"}, {"Delete", "Delete selection"}, {"Esc", "Cancel / deselect"},
 		{"Up", "Move selection 1 pt"}, {"Shift+Up", "Move selection 10 pt"},
 	}},
+	{"Text formatting", []shortcutHelp{
+		{"Mod+B", "Bold"}, {"Mod+I", "Italic"}, {"Mod+U", "Underline"}, {"Enter", "Apply PDF text edit"}, {"Esc", "Cancel PDF text edit"},
+	}},
 	{"View", []shortcutHelp{
 		{"Mod+=", "Zoom in"}, {"Mod+-", "Zoom out"}, {"Mod+0", "Fit width"}, {"Mod+1", "Actual size"},
 		{"Mod+B", "Sidebar"}, {"Mod+I", "Inspector"}, {"Mod+F", "Search"}, {"PageDown", "Next page"}, {"PageUp", "Previous page"},

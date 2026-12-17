@@ -45,6 +45,30 @@ Website: <https://xmhrnx.github.io/GoPDF/> (source in `site/`).
   drag-and-drop opening, recent files, a warning before unsaved changes are lost, and
   keyboard shortcuts for everything (Help › Keyboard Shortcuts).
 
+## Select and edit PDF text
+
+With **Select** (V) or **Text** (T), click a horizontal line to edit it on the page.
+Drag across characters to select part of the line, or across lines to copy with
+Ctrl+C (Cmd+C on macOS). Press Enter or choose **Apply** to commit a replacement
+as one undo step. Esc cancels. Saving also applies an open edit.
+
+Click empty space with **Text** to add a text box. In the inspector, choose a
+family, size, color, bold, italic, underline or strikethrough. Formatting applies
+to the entire text box or the current PDF fragment. Ctrl or Cmd with B, I or U
+toggles bold, italic or underline while working with text.
+
+**Import fonts…** accepts TrueType files and OpenType files with TrueType
+outlines. The app stores them in your configuration folder and embeds fonts
+used in saved documents. Import the regular, bold and italic files together
+for the closest preview. Only use fonts you have permission to embed.
+
+GoPDF preserves the baseline and tries to reuse the original PDF font. The
+editing preview may differ. If an embedded subset lacks a character, import
+the full font or pick a different family. Editing works on one uniformly
+styled fragment at a time. It does not reflow paragraphs, recognize text in
+scanned images, or edit rotated text. Check the fit of longer replacements.
+Text editing is not a secure redaction tool.
+
 ## Build and run
 
 You need Go 1.27+, a C compiler (MuPDF is linked through cgo) and the Giode CLI:
@@ -112,6 +136,7 @@ internal/            the app's logic, with no UI imports and its own tests
   pagecache/         background page rendering with a bounded LRU cache
   recent/            the recent files list
   prefs/             the style remembered for each kind of markup
+  typeface/          font matching, measurement, import and storage
   signature/         saved signatures: normalizing strokes, typed names as outlines
   digitalid/         digital IDs: self-signed creation, PKCS#12 import, locked storage
 ui/

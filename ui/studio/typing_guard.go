@@ -7,7 +7,13 @@ import "gopdf/internal/annot"
 // reaching shortcuts while a field has focus, but not Mod shortcuts:
 // Mod+C in a field must copy its text, not the selected markup.
 func (v *views) editingText() bool {
-	if a, ok := v.s.selectedAnnot(); ok && v.s.view.inspector {
+	if v.inspector.fonts.manual && v.inspector.fonts.path.Focused() {
+		return true
+	}
+	if e := v.s.inline(); e != nil && e.field.Focused() {
+		return true
+	}
+	if a, ok := v.s.styledAnnot(); ok && v.s.view.inspector {
 		if a.Kind == annot.Text && v.inspector.text.field.Focused() {
 			return true
 		}

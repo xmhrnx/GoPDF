@@ -8,6 +8,10 @@ import (
 
 // copySelection puts the selected markup on the clipboard.
 func (s *Studio) copySelection() {
+	if c := s.textCache; s.doc != nil && s.doc.Version() == c.version && c.selection.Text != "" {
+		s.win.SetClipboard(c.selection.Text)
+		return
+	}
 	a, ok := s.selectedAnnot()
 	if !ok {
 		return

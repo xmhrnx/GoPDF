@@ -1,11 +1,15 @@
 package annot
 
-import "gopdf/internal/geom"
+import (
+	"gopdf/internal/geom"
+	"gopdf/internal/typeface"
+)
 
 // Style is the look new annotations get from the active tool.
 type Style struct {
 	Color    Color
 	Width    float64 // stroke width
+	Format   typeface.Format
 	FontSize float64 // text size
 	Filled   bool
 	Size     float64 // width of a placed signature
@@ -39,7 +43,7 @@ func New(id int64, page int, k Kind, p geom.Point, s Style) Annotation {
 	a := Annotation{
 		ID: id, Page: page, Kind: k,
 		Color: s.Color, Width: s.Width, Opacity: 1,
-		FontSize: s.FontSize, Filled: s.Filled,
+		Format: s.Format, FontSize: s.FontSize, Filled: s.Filled,
 		Points: []geom.Point{p},
 	}
 	switch k {

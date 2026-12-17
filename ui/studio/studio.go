@@ -52,6 +52,8 @@ type Studio struct {
 	selected   int64          // selected annotation ID, 0 for none
 	drawing    *annot.Annotation
 	moving     *moveGesture
+	textCache  textCache
+	selecting  *textDrag
 	view       viewState
 	slides     slideshow
 	dragOver   bool
@@ -63,6 +65,7 @@ type Studio struct {
 // scripts for typed signatures; Attach it to a window before running it.
 func New(logo image.Image, scripts []theme.ScriptFont) *Studio {
 	s := &Studio{logo: logo, scripts: scripts, active: -1, tool: ToolSelect, view: newViewState(), clipboard: &clipboard{}}
+	s.loadFonts()
 	s.memory = newMemory()
 	s.signatures = newSignatureBook()
 	s.ids = newDigitalIDs()
@@ -117,7 +120,7 @@ func (s *Studio) hasDoc() bool { return s.doc != nil }
 func (s *Studio) idle() bool { return s.busy == "" }
 
 // canEdit reports whether a document is open and nothing is running.
-func (s *Studio) canEdit() bool { return s.hasDoc() && s.idle() }
+func (s *Studio) canEdit() bool { return s.hasDoc() && s.idle() && !s.inline().changed() }
 
 // OpenFiles opens the first PDF among paths (command-line arguments).
 func (s *Studio) OpenFiles(paths []string) {

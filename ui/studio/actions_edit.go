@@ -1,6 +1,9 @@
 package studio
 
-import "gopdf/internal/annot"
+import (
+	"gopdf/internal/annot"
+	"gopdf/internal/pdf"
+)
 
 func (s *Studio) undo() {
 	if s.canEdit() && s.doc.Undo() {
@@ -31,6 +34,12 @@ func (s *Studio) deleteSelected() {
 
 // setTool switches tools; Escape-like behavior when choosing Select twice.
 func (s *Studio) setTool(t Tool) {
+	if s.inline().changed() {
+		s.applyInline(func() { s.setTool(t) })
+		return
+	}
+	s.cancelInline()
+	s.textCache.selection = pdf.Selection{}
 	s.tool = t
 	if t != ToolSelect {
 		s.selected = 0
@@ -47,6 +56,9 @@ func (s *Studio) selectedAnnot() (annot.Annotation, bool) {
 
 // selectAnnotation selects id and keeps the inspector's text in step.
 func (s *Studio) selectAnnotation(id int64) {
+	if id != 0 {
+		s.cancelInline()
+	}
 	if id != s.selected {
 		s.ui.viewer.blurFields()
 	}
@@ -56,6 +68,7 @@ func (s *Studio) selectAnnotation(id int64) {
 
 // escape cancels the current gesture, then the selection, then the tool.
 func (s *Studio) escape() {
+	s.textCache.selection = pdf.Selection{}
 	switch {
 	case s.drawing != nil:
 		s.drawing = nil
@@ -68,6 +81,10 @@ func (s *Studio) escape() {
 
 // escapeKey leaves a text field first, then works as escape.
 func (s *Studio) escapeKey() {
+	if s.inline() != nil {
+		s.cancelInline()
+		return
+	}
 	if s.ui.editingText() {
 		s.ui.viewer.blurFields()
 		return

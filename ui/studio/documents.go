@@ -10,6 +10,7 @@ import (
 type openDoc struct {
 	id       string // its tab's ID
 	session  *editor.Session
+	edit     *inlineEdit
 	renderer *pdf.Renderer
 	rendered int
 	outline  []pdf.OutlineItem
@@ -72,6 +73,7 @@ func (s *Studio) switchTo(i int) {
 	d := s.docs[i]
 	s.doc, s.renderer, s.rendered, s.outline = d.session, d.renderer, d.rendered, d.outline
 	s.selected, s.drawing, s.moving = d.selected, nil, nil
+	s.selecting = nil
 	s.view.zoom, s.view.fitWidth, s.view.current = d.zoom, d.fitWidth, d.current
 	if s.renderer != nil {
 		s.pages.SetRenderer(s.renderer, s.rendered)

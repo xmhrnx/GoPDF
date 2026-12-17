@@ -1,0 +1,135 @@
+package studio
+
+import (
+	"slices"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/dropdown"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+
+	"gopdf/internal/annot"
+	"gopdf/internal/typeface"
+	"gopdf/ui/components"
+	"gopdf/ui/components/controls"
+	"gopdf/ui/theme"
+)
+
+type fontSection struct {
+	s       *Studio
+	family  *dropdown.Select
+	names   []string
+	buttons []giode.Element
+	add     *giode.ButtonElement
+	path    *input.Input
+	manual  bool
+}
+
+func newFontSection(s *Studio) *fontSection {
+	f := &fontSection{s: s}
+	f.family = <giode.Input.Select style={{Width: "fill", Background: theme.Surface, Color: theme.TextColor, BorderColor: theme.Border, BorderRadius: theme.Radius}} onChange={f.choose} />
+	for i, label := range []string{"Bold", "Italic", "Underline", "Strikethrough"} {
+		button := <pressable label={label} content={func(st giode.PressState) giode.Element { return f.button(i, st) }} onClick={func(giode.ClickEvent) { s.toggleFormat(i) }} />
+		f.buttons = append(f.buttons, <tooltip trigger={button} content={label} />)
+	}
+	f.path = <controls.NewTextInput placeholder="Font file path" submit={s.importPath} />
+	f.add = <controls.NewSecondaryButton label="Import fonts…" onClick={s.importFonts} />
+	return f
+}
+
+func (f *fontSection) button(i int, state giode.PressState) giode.Element {
+	format := f.s.ui.inspector.style.current().Format
+	active := []bool{format.Bold, format.Italic, format.Underline, format.Strike}[i]
+	bg, fg := theme.Hover, theme.TextColor
+	if state.Hovered {
+		bg = theme.Pressed
+	}
+	if active {
+		bg, fg = theme.SelectedStrong, theme.Primary
+	}
+	st := giode.Styles{Color: fg, FontSize: 16}
+	switch i {
+	case 0:
+		st.FontWeight = "bold"
+	case 1:
+		st.FontFamily = "Go"
+		st.FontStyle = "italic"
+	case 2:
+		st.TextDecoration = "underline"
+	case 3:
+		st.TextDecoration = "line-through"
+	}
+	label := []string{"B", "I", "U", "S"}[i]
+	return <box style={{Width: 40, Height: 32, Align: "center", Justify: "center", Background: bg, BorderRadius: theme.Radius}}>
+		       <text style={st}>{label}</text>
+	       </box>
+}
+
+func (f *fontSection) choose(i int) {
+	if i < 0 || i >= len(f.names) {
+		return
+	}
+	k := f.s.ui.inspector.style.current().Format
+	k.Family = f.names[i]
+	f.s.chooseFace(k)
+}
+
+func (s *Studio) chooseFace(k typeface.Format) {
+	cur := s.ui.inspector.style.current().Format
+	k.Underline, k.Strike = cur.Underline, cur.Strike
+	s.setFormat(k)
+}
+
+func (s *Studio) toggleFormat(i int) {
+	k := s.ui.inspector.style.current().Format
+	switch i {
+	case 0:
+		k.Bold = !k.Bold
+	case 1:
+		k.Italic = !k.Italic
+	case 2:
+		k.Underline = !k.Underline
+	case 3:
+		k.Strike = !k.Strike
+	}
+	s.setFormat(k)
+}
+
+func (s *Studio) setFormat(k typeface.Format) {
+	if kind, ok := s.styledKind(); !ok || kind != annot.Text {
+		return
+	}
+	s.editStyle(func(st *annot.Style) { st.Format = k })
+	s.updateSelected(func(a *annot.Annotation) bool { a.Format = k; return a.Kind == annot.Text })
+}
+
+func (s *Studio) formatKey(i int, otherwise func()) func() {
+	return s.ui.unlessDialog(func() {
+		if k, ok := s.styledKind(); ok && k == annot.Text {
+			s.toggleFormat(i)
+		} else if otherwise != nil {
+			otherwise()
+		}
+	})
+}
+
+func (f *fontSection) View() giode.Element {
+	names := typeface.Families()
+	if e := f.s.inline(); e != nil && !e.matched {
+		names = append([]string{e.original.Format.Family}, names...)
+	}
+	cur := f.s.ui.inspector.style.current().Format
+	if !slices.Equal(names, f.names) {
+		f.names = names
+		f.family.SetOptions(names...)
+	}
+	f.family.SetSelected(slices.Index(names, cur.Name()))
+	return <components.Section title="Font">
+		       {f.family}
+		       <row style={{Gap: 8}}>{...f.buttons}</row>
+		       {f.add}
+		       <visible if={f.manual}>
+			       <text style={theme.Caption}>File picker unavailable. Enter a font path and press Enter.</text>
+			       {f.path}
+		       </visible>
+	       </components.Section>
+}

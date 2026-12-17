@@ -89,3 +89,9 @@ func SetMetadata(s Snapshot, m pdf.Metadata) (Snapshot, error) {
 	data, err := pdf.SetMetadata(s.Doc.Data, m)
 	return reload(s, data, err)
 }
+
+// ReplaceText returns a single undoable change, preserving pending markup.
+func ReplaceText(s Snapshot, run pdf.TextRun, a annot.Annotation) (Snapshot, error) {
+	data, err := pdf.ReplaceText(s.Doc.Data, run, a)
+	return reload(s, data, err)
+}

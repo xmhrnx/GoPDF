@@ -1,0 +1,40 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"gopdf/internal/geom"
+	"gopdf/internal/pdf"
+)
+
+func (s *Studio) beginTextDrag(page int, p geom.Point) {
+	if s.cacheText(page) {
+		s.selecting = &textDrag{page, p, p}
+	}
+}
+
+func (s *Studio) cacheText(page int) bool {
+	if s.textCache.version == s.doc.Version() && s.textCache.page == page {
+		return true
+	}
+	runs, err := pdf.TextRuns(s.doc.Doc().Data, page)
+	if err != nil {
+		s.showError(err)
+		return false
+	}
+	s.textCache = textCache{version: s.doc.Version(), page: page, runs: runs}
+	return true
+}
+
+func (s *Studio) selectionLayer(page int, z float64) []giode.Element {
+	c := &s.textCache
+	if c.page != page || c.version != s.doc.Version() {
+		return nil
+	}
+	var boxes []giode.Element
+	for _, r := range c.selection.Boxes {
+		boxes = append(boxes, <box style={{Position: "absolute", Left: properties.Left(edge(r.Min.X * z)), Top: properties.Top(edge(r.Min.Y * z)), Width: properties.Width(max(1, int(r.Dx()*z))), Height: properties.Height(max(1, int(r.Dy()*z))), Background: "#367cff50"}} />)
+	}
+	return boxes
+}

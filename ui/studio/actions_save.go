@@ -19,6 +19,10 @@ func (s *Studio) save() {
 
 // saveThen saves and runs then once the file is written.
 func (s *Studio) saveThen(then func()) {
+	if s.inline() != nil {
+		s.applyInline(func() { s.saveThen(then) })
+		return
+	}
 	if !s.canEdit() {
 		return
 	}
@@ -36,6 +40,10 @@ func (s *Studio) saveThen(then func()) {
 func (s *Studio) saveAs() { s.saveAsThen(nil) }
 
 func (s *Studio) saveAsThen(then func()) {
+	if s.inline() != nil {
+		s.applyInline(func() { s.saveAsThen(then) })
+		return
+	}
 	if !s.canEdit() {
 		return
 	}

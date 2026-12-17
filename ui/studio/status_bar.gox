@@ -46,7 +46,7 @@ func (b *statusBar) View() giode.Element {
 	right := []giode.Element{}
 	if b.s.busy != "" {
 		right = append(right, <spinner style={{Width: 12, Color: theme.Primary}} />, <text style={theme.Caption}>{b.s.busy + "…"}</text>)
-	} else if b.s.doc.Dirty() {
+	} else if b.s.doc.Dirty() || b.s.inline().changed() {
 		right = append(right, <dot color={theme.Primary} />, <text style={theme.Caption}>Unsaved changes</text>)
 	} else {
 		right = append(right, <dot color={theme.Success} />, <text style={theme.Caption}>Saved</text>)

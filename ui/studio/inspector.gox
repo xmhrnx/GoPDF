@@ -14,6 +14,7 @@ import (
 type inspector struct {
 	s      *Studio
 	style  *styleSection
+	fonts  *fontSection
 	sigs   *signatureSection
 	seal   *sealSection
 	text   *textSection
@@ -22,7 +23,7 @@ type inspector struct {
 }
 
 func newInspector(s *Studio) *inspector {
-	in := &inspector{s: s, style: newStyleSection(s), sigs: newSignatureSection(s), seal: newSealSection(s), text: newTextSection(s), doc: newDocumentSection(s)}
+	in := &inspector{s: s, style: newStyleSection(s), fonts: newFontSection(s), sigs: newSignatureSection(s), seal: newSealSection(s), text: newTextSection(s), doc: newDocumentSection(s)}
 	in.scroll = <scroll content={in.content} style={{ScrollBar: theme.ScrollBar}} />
 	return in
 }
@@ -48,6 +49,9 @@ func (in *inspector) content() giode.Element {
 	return <stack style={{Width: "fill"}}>
 		       <in.header kind={kind} ok={ok} />
 		       <visible if={ok}>
+			       <visible if={kind == annot.Text}>
+				       <in.fonts.View />
+			       </visible>
 			       <in.style.View kind={kind} />
 			       <visible if={selected && a.Kind == annot.Text}>
 				       <in.text.View />
@@ -68,14 +72,20 @@ func (in *inspector) content() giode.Element {
 func (in *inspector) subject() (annot.Kind, bool) { return in.s.styledKind() }
 
 func (in *inspector) header(kind annot.Kind, ok bool) giode.Element {
-	title, hint := "Select", "Click markup to edit it, or pick a tool to draw."
+	title, hint := "Select", "Click PDF text to edit it or drag across a line to select text."
+	if e := in.s.inline(); e != nil {
+		return <stack style={{Width: "fill", Gap: 6, Padding: giode.SymmetricInset(16, 12)}}>
+			       <text style={theme.Heading}>Edit PDF text</text>
+			       <e.controls />
+		       </stack>
+	}
 	if _, sel := in.s.selectedAnnot(); sel {
 		title, hint = kind.String(), "Selected · drag to move, Delete to remove"
 	} else if ok {
 		title, hint = kind.String(), "Drag on a page to draw"
 		switch kind {
 		case annot.Text:
-			hint = "Click on a page to add text"
+			hint = "Click text to edit, or empty space to add text"
 		case annot.Signature:
 			hint = "Click on a page to place your signature"
 		}

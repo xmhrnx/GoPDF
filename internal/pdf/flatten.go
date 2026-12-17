@@ -9,6 +9,7 @@ import (
 	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu/types"
 
 	"gopdf/internal/annot"
+	"gopdf/internal/typeface"
 )
 
 // Flatten draws list into the page content of data, so that every viewer
@@ -25,28 +26,19 @@ func Flatten(data []byte, list []annot.Annotation) ([]byte, error) {
 	for _, a := range list {
 		byPage[a.Page] = append(byPage[a.Page], a)
 	}
-	fontRef, err := ctx.IndRefForNewObject(helveticaFont())
+	resources, err := prepareFonts(ctx, list)
 	if err != nil {
 		return nil, err
 	}
 	for page, annots := range byPage {
-		if err := flattenPage(ctx, page+1, annots, *fontRef); err != nil {
+		if err := flattenPage(ctx, page+1, annots, resources); err != nil {
 			return nil, fmt.Errorf("page %d: %w", page+1, err)
 		}
 	}
 	return writeContext(ctx)
 }
 
-func helveticaFont() types.Dict {
-	return types.Dict{
-		"Type":     types.Name("Font"),
-		"Subtype":  types.Name("Type1"),
-		"BaseFont": types.Name("Helvetica"),
-		"Encoding": types.Name("WinAnsiEncoding"),
-	}
-}
-
-func flattenPage(ctx *model.Context, pageNr int, list []annot.Annotation, font types.IndirectRef) error {
+func flattenPage(ctx *model.Context, pageNr int, list []annot.Annotation, resources map[typeface.Format]textFont) error {
 	pageDict, _, inh, err := ctx.PageDict(context.Background(), pageNr, false)
 	if err != nil {
 		return err
@@ -56,7 +48,32 @@ func flattenPage(ctx *model.Context, pageNr int, list []annot.Annotation, font t
 	if err != nil {
 		return err
 	}
-	fonts[fontResName] = font
+	pageFonts := map[typeface.Format]textFont{}
+	for _, a := range list {
+		if a.Kind != annot.Text {
+			continue
+		}
+		k := fontKey(a)
+		if _, ok := pageFonts[k]; ok {
+			continue
+		}
+		f := resources[k]
+		if f.name != "" {
+			if fonts[f.name] == nil {
+				return fmt.Errorf("original font is missing")
+			}
+			pageFonts[k] = f
+			continue
+		}
+		for i := len(pageFonts); ; i++ {
+			f.name = "GoPDF" + strconv.Itoa(i)
+			if _, used := fonts[f.name]; !used {
+				break
+			}
+		}
+		fonts[f.name] = f.ref
+		pageFonts[k] = f
+	}
 	states, err := subDict(ctx, res, "ExtGState")
 	if err != nil {
 		return err
@@ -66,7 +83,7 @@ func flattenPage(ctx *model.Context, pageNr int, list []annot.Annotation, font t
 		states[name] = types.Dict{"Type": types.Name("ExtGState"), "CA": types.Float(opacity), "ca": types.Float(opacity)}
 		return name
 	}
-	content := writeAnnotations(list, pageInfoFrom(inh).displayMatrix(), gs)
+	content := writeAnnotations(list, pageInfoFrom(inh).displayMatrix(), gs, pageFonts)
 	pageDict["Resources"] = res
 	return wrapContents(ctx, pageDict, content)
 }

@@ -34,7 +34,7 @@ func (t *docTabStrip) newID() string {
 
 // show adds d's tab, or updates it, and selects it.
 func (t *docTabStrip) show(d *openDoc) {
-	t.tabs.Add(giode.DocTab{ID: d.id, Title: d.session.Name, Tooltip: d.session.Path, Modified: d.session.Dirty()})
+	t.tabs.Add(giode.DocTab{ID: d.id, Title: d.session.Name, Tooltip: d.session.Path, Modified: d.dirty()})
 	t.tabs.Select(d.id)
 }
 
@@ -43,10 +43,10 @@ func (t *docTabStrip) show(d *openDoc) {
 func (t *docTabStrip) View() giode.Element {
 	t.s.stash()
 	for _, d := range t.s.docs {
-		if tab, ok := t.tabs.Tab(d.id); ok && (tab.Title != d.session.Name || tab.Modified != d.session.Dirty()) {
+		if tab, ok := t.tabs.Tab(d.id); ok && (tab.Title != d.session.Name || tab.Modified != d.dirty()) {
 			t.tabs.SetTitle(d.id, d.session.Name)
 			t.tabs.SetTooltip(d.id, d.session.Path)
-			t.tabs.SetModified(d.id, d.session.Dirty())
+			t.tabs.SetModified(d.id, d.dirty())
 		}
 	}
 	return t.tabs

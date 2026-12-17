@@ -2,7 +2,10 @@
 // runs: the style of each kind of markup and the signature in use.
 package prefs
 
-import "gopdf/internal/annot"
+import (
+	"gopdf/internal/annot"
+	"gopdf/internal/typeface"
+)
 
 // Prefs are the remembered choices.
 type Prefs struct {
@@ -16,11 +19,12 @@ type Prefs struct {
 
 // Style is an annot.Style as stored.
 type Style struct {
-	Color    string  `json:"color"`
-	Width    float64 `json:"width"`
-	FontSize float64 `json:"fontSize"`
-	Filled   bool    `json:"filled"`
-	Size     float64 `json:"size"`
+	Format   typeface.Format `json:"format"`
+	Color    string          `json:"color"`
+	Width    float64         `json:"width"`
+	FontSize float64         `json:"fontSize"`
+	Filled   bool            `json:"filled"`
+	Size     float64         `json:"size"`
 }
 
 // StyleFor returns the remembered style of k, or its default.
@@ -43,6 +47,7 @@ func (p Prefs) StyleFor(k annot.Kind) annot.Style {
 		st.Size = saved.Size
 	}
 	st.Filled = saved.Filled
+	st.Format = saved.Format
 	return st
 }
 
@@ -51,5 +56,5 @@ func (p *Prefs) SetStyle(k annot.Kind, st annot.Style) {
 	if p.Styles == nil {
 		p.Styles = map[string]Style{}
 	}
-	p.Styles[k.String()] = Style{Color: st.Color.Hex(), Width: st.Width, FontSize: st.FontSize, Filled: st.Filled, Size: st.Size}
+	p.Styles[k.String()] = Style{Format: st.Format, Color: st.Color.Hex(), Width: st.Width, FontSize: st.FontSize, Filled: st.Filled, Size: st.Size}
 }

@@ -17,15 +17,12 @@ func textMarkup(s *Studio, page int, z float64) []giode.Element {
 		if a.Page != page || a.Kind != annot.Text {
 			continue
 		}
-		size := a.FontSize * z
+		st := textStyles(a, z)
 		out = append(out, <box style={{
 			                  Position: "absolute",
 			                  Left:     properties.Left(edge(a.Points[0].X * z)), Top: properties.Top(edge(a.Points[0].Y * z)),
 		                  }}>
-			                  <text style={{
-				                  FontSize: properties.FontSize(size), LineHeight: properties.LineHeight(a.LineHeight() * z),
-				                  Color: a.Color.Hex(),
-			                  }}>{a.Text}</text>
+			                  <text style={st}>{a.Text}</text>
 		                  </box>)
 	}
 	return out
@@ -37,4 +34,30 @@ func edge(v float64) int {
 		return r
 	}
 	return giode.Flush
+}
+
+func textStyles(a annot.Annotation, z float64) giode.Styles {
+	family := a.Format.Name()
+	switch family {
+	case "Helvetica":
+		family = "Arial, Liberation Sans, Go"
+	case "Times":
+		family = "Times New Roman, Liberation Serif, serif"
+	case "Courier":
+		family = "Courier New, Liberation Mono, Go Mono"
+	}
+	st := giode.Styles{FontFamily: properties.FontFamily(family), FontSize: properties.FontSize(a.FontSize * z), LineHeight: properties.LineHeight(a.LineHeight() * z), Color: a.Color.Hex()}
+	if a.Format.Bold {
+		st.FontWeight = "bold"
+	}
+	if a.Format.Italic {
+		st.FontStyle = "italic"
+	}
+	if a.Format.Underline {
+		st.TextDecoration = "underline"
+	}
+	if a.Format.Strike {
+		st.TextDecoration = "line-through"
+	}
+	return st
 }

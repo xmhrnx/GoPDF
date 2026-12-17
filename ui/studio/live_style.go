@@ -21,12 +21,12 @@ type liveGroup struct {
 // updateSelectedLive is updateSelected for continuous controls: changes
 // to prop within liveWindow of each other undo together.
 func (s *Studio) updateSelectedLive(prop string, change func(*annot.Annotation) bool) {
-	a, ok := s.selectedAnnot()
+	a, ok := s.styledAnnot()
 	if !ok || !s.idle() {
 		return
 	}
 	a = a.Clone()
-	if !change(&a) {
+	if !change(&a) || s.updateDraft(a) {
 		return
 	}
 	g := s.live

@@ -4,14 +4,10 @@ import (
 	"strings"
 
 	"gopdf/internal/geom"
+	"gopdf/internal/typeface"
 )
 
-// Approximate Helvetica metrics used for text bounds before the text is
-// typeset by the PDF writer.
-const (
-	avgGlyphWidth = 0.52
-	lineSpacing   = 1.2
-)
+const lineSpacing = 1.2
 
 // Annotation is one piece of markup on a page. Coordinates are in page
 // display space (points from the top-left of the page as shown).
@@ -24,6 +20,7 @@ type Annotation struct {
 	Opacity  float64 // 0 < Opacity <= 1
 	Points   []geom.Point
 	Text     string
+	Format   typeface.Format
 	FontSize float64
 	Filled   bool
 	// Strokes are a signature's pen strokes, in unit coordinates of
@@ -92,14 +89,11 @@ func (a Annotation) Bounds() geom.Rect {
 }
 
 func (a Annotation) textBounds() geom.Rect {
-	widest := 1
+	w := a.FontSize * .52
 	lines := a.Lines()
 	for _, l := range lines {
-		if n := len([]rune(l)); n > widest {
-			widest = n
-		}
+		w = max(w, a.Format.Width(l, a.FontSize))
 	}
-	w := float64(widest) * a.FontSize * avgGlyphWidth
 	h := float64(len(lines)) * a.LineHeight()
 	o := a.Points[0]
 	return geom.Rect{Min: o, Max: geom.Point{X: o.X + w, Y: o.Y + h}}

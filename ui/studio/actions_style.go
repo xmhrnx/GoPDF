@@ -73,12 +73,12 @@ func (s *Studio) setFilled(on bool) {
 // updateSelected applies change to a copy of the selection and commits
 // it when change reports that it applies.
 func (s *Studio) updateSelected(change func(*annot.Annotation) bool) {
-	a, ok := s.selectedAnnot()
+	a, ok := s.styledAnnot()
 	if !ok || !s.idle() {
 		return
 	}
 	a = a.Clone()
-	if change(&a) {
+	if change(&a) && !s.updateDraft(a) {
 		s.doc.UpdateAnnotation(a)
 	}
 }
@@ -86,7 +86,7 @@ func (s *Studio) updateSelected(change func(*annot.Annotation) bool) {
 // styledKind is the kind the style controls act on: the selection's,
 // or the drawing tool's.
 func (s *Studio) styledKind() (annot.Kind, bool) {
-	if a, ok := s.selectedAnnot(); ok {
+	if a, ok := s.styledAnnot(); ok {
 		return a.Kind, true
 	}
 	if s.tool != ToolSelect {
@@ -97,6 +97,9 @@ func (s *Studio) styledKind() (annot.Kind, bool) {
 
 // editStyle changes and remembers the style of the kind being styled.
 func (s *Studio) editStyle(change func(*annot.Style)) {
+	if s.inline() != nil {
+		return
+	}
 	k, ok := s.styledKind()
 	if !ok {
 		return

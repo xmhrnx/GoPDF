@@ -6,6 +6,7 @@ import (
 	"gopdf/internal/annot"
 	"gopdf/internal/editor"
 	"gopdf/internal/geom"
+	"gopdf/internal/pdf"
 )
 
 // moveGesture is markup being dragged with the select tool.
@@ -31,9 +32,18 @@ func (s *Studio) cursor() giode.Cursor {
 
 // clickPage handles a click (no drag) at p on page.
 func (s *Studio) clickPage(page int, p geom.Point) {
+	if s.inline().changed() {
+		s.applyInline(nil)
+		return
+	}
+	s.cancelInline()
+	s.textCache.selection = pdf.Selection{}
 	s.view.current = page
 	s.ui.viewer.blurFields()
 	if !s.canEdit() {
+		return
+	}
+	if (s.tool == ToolSelect || s.tool.Kind() == annot.Text) && s.selectPDFText(page, p, p) {
 		return
 	}
 	switch {

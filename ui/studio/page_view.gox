@@ -47,6 +47,13 @@ func (pv *pageView) point(x, y float32) geom.Point {
 // View returns the page for this frame.
 func (pv *pageView) View() giode.Element {
 	pv.press.Styles(giode.Styles{Cursor: pv.s.cursor()})
+	if e := pv.s.inline(); e != nil && e.draft.Page == pv.page {
+		z := pv.s.effectiveZoom()
+		return <box>
+			       {pv.press}
+			       <e.overlay s={pv.s} z={z} />
+		       </box>
+	}
 	return pv.press
 }
 
@@ -64,6 +71,7 @@ func (pv *pageView) content(giode.PressState) giode.Element {
 	       }}>
 		       <pageImage s={pv.s} page={pv.page} w={w} h={h} pw={pw} ph={ph} z={z} />
 		       <markupLayer s={pv.s} page={pv.page} w={w} h={h} z={z} />
+		       {...pv.s.selectionLayer(pv.page, z)}
 		       {...textMarkup(pv.s, pv.page, z)}
 		       {...sealBadges(pv.s, pv.page, z)}
 		       {...signatureFieldLayer(pv.s, pv.page, z)}

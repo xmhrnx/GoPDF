@@ -89,7 +89,7 @@ func (s *Studio) reorderDocs(ids []string) {
 func (s *Studio) anyDirty() bool {
 	s.stash()
 	for _, d := range s.docs {
-		if d.session.Dirty() {
+		if d.dirty() {
 			return true
 		}
 	}

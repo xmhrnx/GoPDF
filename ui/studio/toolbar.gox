@@ -35,7 +35,7 @@ func newToolbar(s *Studio) *toolbar {
 		         icon="save"
 		         tip={"Save  (" + giode.FormatShortcut("Mod+S") + ")"}
 		         onClick={s.save}
-		         enabled={func() bool { return s.canEdit() && s.doc.Dirty() }}
+		         enabled={func() bool { return s.hasDoc() && s.idle() && (s.doc.Dirty() || s.inline().changed()) }}
 	         />
 	t.undo = <controls.NewToolButton
 		         icon="undo-2"

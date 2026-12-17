@@ -6,12 +6,12 @@ import (
 
 // current returns the style values shown: the selection's or the tool's.
 func (st *styleSection) current() annot.Style {
-	if a, ok := st.s.selectedAnnot(); ok {
+	if a, ok := st.s.styledAnnot(); ok {
 		w := a.Width
 		if a.Kind == annot.Marker {
 			w = a.Width / 5
 		}
-		return annot.Style{Color: a.Color, Width: w, FontSize: a.FontSize, Filled: a.Filled, Size: a.Box().Dx()}
+		return annot.Style{Format: a.Format, Color: a.Color, Width: w, FontSize: a.FontSize, Filled: a.Filled, Size: a.Box().Dx()}
 	}
 	k, _ := st.s.styledKind()
 	return st.s.memory.style(k)
