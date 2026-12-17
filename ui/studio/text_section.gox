@@ -2,62 +2,85 @@ package studio
 
 import (
 	"github.com/xmhrnx/giode/v2"
-	"github.com/xmhrnx/giode/v2/ui/components/input"
+	"github.com/xmhrnx/giode/v2/ui/richdoc"
 
 	"gopdf/internal/annot"
 	"gopdf/ui/components"
 	"gopdf/ui/components/controls"
+	"gopdf/ui/theme"
 )
 
-// textSection edits the content of the selected text annotation.
+// textSection edits one annotation, preserving runs through every edit.
 type textSection struct {
-	s     *Studio
-	field *input.Input
-	fresh bool // focused, nothing typed yet: the first change opens an undo step
+	s              *Studio
+	field          *richField
+	onPage         bool
+	editPage, done *giode.ButtonElement
 }
 
 func newTextSection(s *Studio) *textSection {
 	t := &textSection{s: s}
-	t.field = <giode.Input.Text
-		          placeholder="Type here…"
-		          style={controls.TextInputStyles}
-		          lines={3, 10}
-		          submitOn={giode.SubmitNever}
-		          onFocus={func() { t.fresh = true }}
-		          onChange={t.changed}
-	          />
+	t.resetField()
+	t.editPage = <controls.NewSecondaryButton label="Edit on page" onClick={t.edit} />
+	t.done = <controls.NewPrimaryButton label="Done" onClick={t.finish} />
 	return t
 }
 
-func (t *textSection) changed(text string) {
-	a, ok := t.s.selectedAnnot()
-	if !ok || a.Kind != annot.Text || !t.s.idle() {
+func (t *textSection) resetField() {
+	t.field = &richField{RichEditorElement: <richEditor placeholder="Type here…" style={{FontSize: 16, Color: theme.TextColor}} markdownShortcuts={false} slashCommands={false} pasteMarkdown={false} onOps={t.changed} />}
+}
+
+func (t *textSection) changed(tx *richdoc.Tx) {
+	change := func(a *annot.Annotation) bool {
+		if a.Kind != annot.Text || t.s.inline() != nil {
+			return false
+		}
+		readRichText(a, t.field.Doc())
+		return true
+	}
+	if tx.Label == "format" {
+		t.s.updateSelected(change)
+		t.s.live = liveGroup{}
 		return
 	}
-	if t.fresh {
-		t.s.doc.BeginChange()
-		t.fresh = false
-	}
-	a = a.Clone()
-	a.Text = text
-	t.s.doc.ReplaceAnnotation(a)
+	t.s.updateSelectedLive("text:"+tx.Label, change)
 }
 
-// sync shows the selected annotation's text.
+// A selected box initially targets all its text. A caret or a narrower
+// selection subsequently belongs to the rich editor.
 func (t *textSection) sync() {
+	t.onPage = false
 	if a, ok := t.s.selectedAnnot(); ok && a.Kind == annot.Text {
-		t.field.SetText(a.Text)
+		t.resetField()
+		d := richDocument(a)
+		t.field.SetDoc(d)
+		selectText(t.field, richdoc.Selection{Head: d.End()})
 	}
 }
 
-// edit focuses the field with all its text selected.
 func (t *textSection) edit() {
-	t.sync()
+	t.onPage = true
 	t.field.Focus()
-	t.field.SelectAll()
 }
 
-// View returns the section for this frame.
+func (t *textSection) finish() {
+	t.onPage = false
+	t.field.Blur()
+}
+
 func (t *textSection) View() giode.Element {
-	return <components.Section title="Text">{t.field}</components.Section>
+	if t.onPage {
+		return <components.Section title="Editing on page">
+			       <text style={theme.Caption}>Select words to format them, or toggle a style and keep typing.</text>
+			       {t.done}
+		       </components.Section>
+	}
+	t.field.scale = 1
+	t.field.ReadOnly(!t.s.idle())
+	return <components.Section title="Text">
+		       <box style={{Width: "fill", MinHeight: 80, MaxHeight: 220, Background: "#ffffff", BorderColor: theme.Border, BorderWidth: 1, BorderRadius: theme.Radius, Padding: giode.SymmetricInset(8, 6)}}>
+			       <t.field.View />
+		       </box>
+		       {t.editPage}
+	       </components.Section>
 }

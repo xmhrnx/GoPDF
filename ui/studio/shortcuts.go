@@ -18,6 +18,16 @@ var nudgeKeys = []struct {
 
 // registerShortcuts installs the keyboard shortcuts for this frame.
 func registerShortcuts(s *Studio) {
+	// RichEditor handles its own typing, navigation, history and clipboard.
+	// Global shortcuts otherwise consume letters such as T and Delete.
+	if f := s.richField(); f != nil && f.Focused() && !s.ui.dialogOpen() {
+		giode.Shortcuts(
+			giode.Shortcut("Mod+S", s.save), giode.Shortcut("Mod+Shift+S", s.saveAs),
+			giode.Shortcut("Mod+O", s.openDialog), giode.Shortcut("Mod+W", s.closeDocument),
+			giode.Shortcut("Esc", s.escapeKey),
+		)
+		return
+	}
 	cur := func(fn func(int)) func() {
 		return func() {
 			if s.hasDoc() {

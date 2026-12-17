@@ -41,13 +41,23 @@ func newToolbar(s *Studio) *toolbar {
 		         icon="undo-2"
 		         tip={"Undo  (" + giode.FormatShortcut("Mod+Z") + ")"}
 		         onClick={s.undo}
-		         enabled={func() bool { return s.canEdit() && s.doc.CanUndo() }}
+		         enabled={func() bool {
+			         if f := s.activeEditor(); f != nil && f.CanUndo() {
+				         return s.idle()
+			         }
+			         return s.canEdit() && s.doc.CanUndo()
+		         }}
 	         />
 	t.redo = <controls.NewToolButton
 		         icon="redo-2"
 		         tip={"Redo  (" + giode.FormatShortcut("Mod+Shift+Z") + ")"}
 		         onClick={s.redo}
-		         enabled={func() bool { return s.canEdit() && s.doc.CanRedo() }}
+		         enabled={func() bool {
+			         if f := s.activeEditor(); f != nil && f.CanRedo() {
+				         return s.idle()
+			         }
+			         return s.canEdit() && s.doc.CanRedo()
+		         }}
 	         />
 	t.slides = <controls.NewToolButton icon="presentation" tip="Slide show  (F5)" onClick={func() { s.startSlideshow(0) }} />
 	for _, d := range tools {

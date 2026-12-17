@@ -52,10 +52,16 @@ Drag across characters to select part of the line, or across lines to copy with
 Ctrl+C (Cmd+C on macOS). Press Enter or choose **Apply** to commit a replacement
 as one undo step. Esc cancels. Saving also applies an open edit.
 
-Click empty space with **Text** to add a text box. In the inspector, choose a
-family, size, color, bold, italic, underline or strikethrough. Formatting applies
-to the entire text box or the current PDF fragment. Ctrl or Cmd with B, I or U
-toggles bold, italic or underline while working with text.
+Click empty space with **Text** to start typing on the page. Enter adds
+a line. Choose **Done** or press Esc to finish. Double-click a text box
+to edit it again, or select it once to work in the inspector.
+
+**Select just the words you want to change** and use bold, italic, underline,
+strikethrough or color. With no selection, toggle a style to use it for what
+you type next. Ctrl or Cmd with B, I or U toggles bold, italic or underline.
+Ctrl or Cmd with Shift+X toggles strikethrough. The font family and point
+size apply to the whole box or PDF line. The inspector shows the selected
+font while you type.
 
 **Import fonts…** accepts TrueType files and OpenType files with TrueType
 outlines. The app stores them in your configuration folder and embeds fonts
@@ -64,8 +70,8 @@ for the closest preview. Only use fonts you have permission to embed.
 
 GoPDF preserves the baseline and tries to reuse the original PDF font. The
 editing preview may differ. If an embedded subset lacks a character, import
-the full font or pick a different family. Editing works on one uniformly
-styled fragment at a time. It does not reflow paragraphs, recognize text in
+the full font or pick a different family. Adjacent styles in the same family
+and size can be edited together on one PDF line. It does not reflow paragraphs, recognize text in
 scanned images, or edit rotated text. Check the fit of longer replacements.
 Text editing is not a secure redaction tool.
 

@@ -1,0 +1,40 @@
+package studio
+
+import "github.com/xmhrnx/giode/v2"
+
+// A GOX box measures its children before drawing. Focus requests made
+// during measurement are discarded, so issue them in the input pass.
+type richField struct {
+	*giode.RichEditorElement
+	focus, blur bool
+	scale       float32
+}
+
+func (f *richField) Focus() { f.focus, f.blur = true, false }
+func (f *richField) Blur()  { f.focus, f.blur = false, true }
+
+func (f *richField) layout(gtx giode.Context) giode.Dimensions {
+	if gtx.Source.Enabled() {
+		if f.focus {
+			f.RichEditorElement.Focus()
+		}
+		if f.blur {
+			f.RichEditorElement.Blur()
+		}
+		f.focus, f.blur = false, false
+	}
+	if f.scale > 0 {
+		gtx.Metric.PxPerSp *= f.scale
+	}
+	dims := f.RichEditorElement.Layout(gtx)
+	// When replacing selected text, preserve the style of its first
+	// character even after the entire selection has been removed.
+	if gtx.Source.Enabled() && !f.Selection().Empty() {
+		f.keepTypingStyle()
+	}
+	return dims
+}
+
+func (f *richField) View() giode.Element {
+	return <raw fn={f.layout} />
+}

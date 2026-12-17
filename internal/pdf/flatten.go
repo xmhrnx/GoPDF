@@ -53,26 +53,28 @@ func flattenPage(ctx *model.Context, pageNr int, list []annot.Annotation, resour
 		if a.Kind != annot.Text {
 			continue
 		}
-		k := fontKey(a)
-		if _, ok := pageFonts[k]; ok {
-			continue
-		}
-		f := resources[k]
-		if f.name != "" {
-			if fonts[f.name] == nil {
-				return fmt.Errorf("original font is missing")
+		for _, span := range a.TextSpans() {
+			k := fontKey(a, span)
+			if _, ok := pageFonts[k]; ok {
+				continue
 			}
+			f := resources[k]
+			if f.name != "" {
+				if fonts[f.name] == nil {
+					return fmt.Errorf("original font is missing")
+				}
+				pageFonts[k] = f
+				continue
+			}
+			for i := len(pageFonts); ; i++ {
+				f.name = "GoPDF" + strconv.Itoa(i)
+				if _, used := fonts[f.name]; !used {
+					break
+				}
+			}
+			fonts[f.name] = f.ref
 			pageFonts[k] = f
-			continue
 		}
-		for i := len(pageFonts); ; i++ {
-			f.name = "GoPDF" + strconv.Itoa(i)
-			if _, used := fonts[f.name]; !used {
-				break
-			}
-		}
-		fonts[f.name] = f.ref
-		pageFonts[k] = f
 	}
 	states, err := subDict(ctx, res, "ExtGState")
 	if err != nil {

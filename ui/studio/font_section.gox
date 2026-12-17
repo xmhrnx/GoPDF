@@ -80,6 +80,13 @@ func (s *Studio) chooseFace(k typeface.Format) {
 }
 
 func (s *Studio) toggleFormat(i int) {
+	if field := s.richField(); field != nil {
+		if s.idle() {
+			field.ToggleMark(formatMarks[i])
+			field.Focus()
+		}
+		return
+	}
 	k := s.ui.inspector.style.current().Format
 	switch i {
 	case 0:
@@ -99,7 +106,7 @@ func (s *Studio) setFormat(k typeface.Format) {
 		return
 	}
 	s.editStyle(func(st *annot.Style) { st.Format = k })
-	s.updateSelected(func(a *annot.Annotation) bool { a.Format = k; return a.Kind == annot.Text })
+	s.updateSelected(func(a *annot.Annotation) bool { a.Format.Family = k.Family; return a.Kind == annot.Text })
 }
 
 func (s *Studio) formatKey(i int, otherwise func()) func() {
@@ -123,9 +130,18 @@ func (f *fontSection) View() giode.Element {
 		f.family.SetOptions(names...)
 	}
 	f.family.SetSelected(slices.Index(names, cur.Name()))
+	a, selected := f.s.styledAnnot()
+	showPreview := selected && a.Kind == annot.Text && a.FontSize > 0 && (f.s.inline() != nil || f.s.ui.inspector.text.onPage)
 	return <components.Section title="Font">
 		       {f.family}
 		       <row style={{Gap: 8}}>{...f.buttons}</row>
+		       <visible if={showPreview}>
+			       <components.Field label="Font preview">
+				       <box style={{Width: "fill", Background: "#ffffff", BorderColor: theme.Border, BorderWidth: 1, BorderRadius: theme.Radius, Padding: giode.SymmetricInset(8, 6)}}>
+					       <styledText a={a} z={16 / max(a.FontSize, 1)} preview={true} />
+				       </box>
+			       </components.Field>
+		       </visible>
 		       {f.add}
 		       <visible if={f.manual}>
 			       <text style={theme.Caption}>File picker unavailable. Enter a font path and press Enter.</text>

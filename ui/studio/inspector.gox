@@ -52,10 +52,10 @@ func (in *inspector) content() giode.Element {
 			       <visible if={kind == annot.Text}>
 				       <in.fonts.View />
 			       </visible>
-			       <in.style.View kind={kind} />
 			       <visible if={selected && a.Kind == annot.Text}>
 				       <in.text.View />
 			       </visible>
+			       <in.style.View kind={kind} />
 			       <visible if={selected && a.Kind == annot.Signature}>
 				       <in.seal.View a={a} />
 			       </visible>
@@ -81,6 +81,12 @@ func (in *inspector) header(kind annot.Kind, ok bool) giode.Element {
 	}
 	if _, sel := in.s.selectedAnnot(); sel {
 		title, hint = kind.String(), "Selected · drag to move, Delete to remove"
+		if kind == annot.Text {
+			hint = "Double-click to edit, drag to move"
+			if in.text.onPage {
+				hint = "Enter starts a new line. Esc finishes editing."
+			}
+		}
 	} else if ok {
 		title, hint = kind.String(), "Drag on a page to draw"
 		switch kind {

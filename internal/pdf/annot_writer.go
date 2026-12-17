@@ -31,20 +31,20 @@ func writeAnnotations(list []annot.Annotation, m [6]float64, gs func(opacity flo
 		if a.Opacity < 1 {
 			cb.op("/%s gs", gs(a.Opacity))
 		}
-		writeAnnotation(&cb, a, fonts[fontKey(a)])
+		writeAnnotation(&cb, a, fonts)
 		cb.op("Q")
 	}
 	cb.op("Q")
 	return cb.bytes()
 }
 
-func writeAnnotation(cb *contentBuilder, a annot.Annotation, f textFont) {
+func writeAnnotation(cb *contentBuilder, a annot.Annotation, fonts map[typeface.Format]textFont) {
 	r, g, b := a.Color.Floats()
 	cb.op("%s %s %s RG %s %s %s rg", num(r), num(g), num(b), num(r), num(g), num(b))
 	cb.op("%s w 1 J 1 j", num(a.Width))
 	switch {
 	case a.Kind == annot.Text:
-		writeText(cb, a, f)
+		writeText(cb, a, fonts)
 	case a.Kind == annot.Signature:
 		for _, st := range a.Strokes {
 			if len(st) < 2 {

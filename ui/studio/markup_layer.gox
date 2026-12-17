@@ -13,6 +13,9 @@ func markupLayer(s *Studio, page, w, h int, z float64) giode.Element {
 	list := s.doc.Annots()
 	drawing := s.drawing
 	selected := s.selected
+	if s.ui.inspector.text.onPage {
+		selected = 0
+	}
 	return <box style={{Position: "absolute", Top: giode.Flush, Left: giode.Flush}}>
 		       <canvas style={{Width: properties.Width(w), Height: properties.Height(h)}} draw={func(p *giode.Painter) {
 			       for _, a := range list {

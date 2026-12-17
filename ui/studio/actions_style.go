@@ -11,6 +11,9 @@ import (
 // setColorLive applies a color from the picker, which changes it
 // continuously while dragged.
 func (s *Studio) setColorLive(c annot.Color) {
+	if s.colorText(c) {
+		return
+	}
 	s.editStyle(func(st *annot.Style) { st.Color = c })
 	s.updateSelectedLive("color", func(a *annot.Annotation) bool {
 		a.Color = c
@@ -19,6 +22,9 @@ func (s *Studio) setColorLive(c annot.Color) {
 }
 
 func (s *Studio) setColor(c annot.Color) {
+	if s.colorText(c) {
+		return
+	}
 	s.editStyle(func(st *annot.Style) { st.Color = c })
 	s.updateSelected(func(a *annot.Annotation) bool {
 		if a.Kind == annot.Whiteout {

@@ -5,13 +5,28 @@ import (
 	"gopdf/internal/pdf"
 )
 
+func (s *Studio) activeEditor() *richField {
+	if f := s.richField(); f != nil && (s.inline() != nil || s.ui.inspector.text.onPage || f.Focused()) {
+		return f
+	}
+	return nil
+}
+
 func (s *Studio) undo() {
+	if f := s.activeEditor(); f != nil && s.idle() && f.CanUndo() {
+		f.Undo()
+		return
+	}
 	if s.canEdit() && s.doc.Undo() {
 		s.afterHistoryJump()
 	}
 }
 
 func (s *Studio) redo() {
+	if f := s.activeEditor(); f != nil && s.idle() && f.CanRedo() {
+		f.Redo()
+		return
+	}
 	if s.canEdit() && s.doc.Redo() {
 		s.afterHistoryJump()
 	}
@@ -83,6 +98,10 @@ func (s *Studio) escape() {
 func (s *Studio) escapeKey() {
 	if s.inline() != nil {
 		s.cancelInline()
+		return
+	}
+	if s.ui.inspector.text.onPage {
+		s.ui.inspector.text.finish()
 		return
 	}
 	if s.ui.editingText() {

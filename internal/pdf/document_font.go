@@ -3,6 +3,7 @@ package pdf
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu/model"
 	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu/types"
@@ -21,6 +22,9 @@ func writeOriginal(data []byte, a annot.Annotation, f textFont) ([]byte, error) 
 	}
 	for _, r := range a.Text {
 		_, ok := f.codes[r]
+		if r == '\n' {
+			continue
+		}
 		if f.codes == nil {
 			_, ok = charmap.Windows1252.EncodeRune(r)
 		}
@@ -29,7 +33,7 @@ func writeOriginal(data []byte, a annot.Annotation, f textFont) ([]byte, error) 
 			if face == nil {
 				return nil, fmt.Errorf("the PDF font lacks %q, import the full font or choose another", r)
 			}
-			f, err = embedFont(ctx, a.Format, a.Text, face, desc)
+			f, err = embedFont(ctx, a.Format, strings.ReplaceAll(a.Text, "\n", ""), face, desc)
 			if err != nil {
 				return nil, err
 			}
@@ -37,7 +41,19 @@ func writeOriginal(data []byte, a annot.Annotation, f textFont) ([]byte, error) 
 		}
 	}
 
-	if err = flattenPage(ctx, a.Page+1, []annot.Annotation{a}, map[typeface.Format]textFont{fontKey(a): f}); err != nil {
+	resources := map[typeface.Format]textFont{}
+	base, _ := typeface.Match(strings.TrimSuffix(a.Format.Family, " (PDF)"))
+	for _, span := range a.TextSpans() {
+		k := fontKey(a, span)
+		if base.Bold && !k.Bold || base.Italic && !k.Italic {
+			return nil, fmt.Errorf("choose a regular font to remove the original style")
+		}
+		variant := f
+		variant.bold = k.Bold && !base.Bold
+		variant.italic = k.Italic && !base.Italic
+		resources[k] = variant
+	}
+	if err = flattenPage(ctx, a.Page+1, []annot.Annotation{a}, resources); err != nil {
 		return nil, err
 	}
 	return writeContext(ctx)

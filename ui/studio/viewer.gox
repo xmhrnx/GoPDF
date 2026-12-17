@@ -42,7 +42,7 @@ func (v *viewer) View() giode.Element {
 // blurFields takes the keyboard focus away from text fields, as a press
 // on the page does in every editor.
 func (v *viewer) blurFields() {
-	v.s.ui.inspector.text.field.Blur()
+	v.s.ui.inspector.text.finish()
 	v.s.ui.inspector.style.blur()
 	v.s.ui.inspector.seal.blur()
 	v.s.ui.search.field.Blur()

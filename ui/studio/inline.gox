@@ -6,6 +6,7 @@ import (
 	"github.com/xmhrnx/giode/v2"
 	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 
+	"gopdf/internal/annot"
 	"gopdf/internal/pdf"
 	"gopdf/ui/components/controls"
 	"gopdf/ui/theme"
@@ -14,7 +15,8 @@ import (
 func newInlineEdit(s *Studio, r pdf.TextRun, page int) *inlineEdit {
 	a, matched := r.Draft(page)
 	e := &inlineEdit{run: r, version: s.doc.Version(), draft: a, original: a.Clone(), matched: matched}
-	e.field = <giode.Input.Text onChange={func(value string) { e.draft.Text = value }} submit={func(value string) { e.draft.Text = value; s.applyInline(nil) }} />
+	st := textStyles(a, 1)
+	e.field = &richField{RichEditorElement: <richEditor placeholder="" style={st} markdownShortcuts={false} pasteMarkdown={false} slashCommands={false} submitOn={giode.RichSubmitEnter} onChange={func() { readRichText(&e.draft, e.field.Doc()) }} onSubmit={func() { s.applyInline(nil) }} />}
 	e.apply = <controls.NewPrimaryButton label="Apply" onClick={func() { s.applyInline(nil) }} />
 	e.cancel = <controls.NewSecondaryButton label="Cancel" onClick={s.cancelInline} />
 	return e
@@ -34,17 +36,14 @@ func (e *inlineEdit) controls() giode.Element {
 	       </stack>
 }
 
-func (e *inlineEdit) overlay(s *Studio, z float64) giode.Element {
-	a := e.draft
+func (field *richField) overlay(s *Studio, a annot.Annotation, z, originalWidth, baseSize float64) giode.Element {
 	pw, _ := s.doc.Doc().Pages[a.Page].Size()
 	left := max(0, a.Points[0].X*z-4)
 	top := max(0, a.Points[0].Y*z-4)
-	width := min(max(110, max(e.run.Bounds.Dx(), a.Bounds().Dx())*z+30), pw*z-left)
-	st := textStyles(a, z)
-	st.Width = properties.Width(int(math.Ceil(max(width, 40))))
-	st.Background = "#ffffff"
-	st.BorderColor = theme.Primary
-	st.Padding = giode.SymmetricInset(3, 2)
-	e.field.Styles(st).ReadOnly(!s.idle())
-	return <box style={{Position: "absolute", Left: properties.Left(edge(left)), Top: properties.Top(edge(top))}}>{e.field}</box>
+	width := min(max(110, max(originalWidth, a.Bounds().Dx())*z+30), pw*z-left)
+	field.ReadOnly(!s.idle())
+	field.scale = float32(z * a.FontSize / baseSize)
+	return <box style={{Position: "absolute", Left: properties.Left(edge(left)), Top: properties.Top(edge(top)), Width: properties.Width(int(math.Ceil(max(width, 40)))), Background: "#ffffff", BorderColor: theme.Primary, BorderWidth: 1, BorderRadius: 4, Padding: giode.SymmetricInset(3, 2)}}>
+		       <field.View />
+	       </box>
 }

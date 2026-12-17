@@ -14,15 +14,14 @@ import (
 func textMarkup(s *Studio, page int, z float64) []giode.Element {
 	var out []giode.Element
 	for _, a := range s.doc.Annots() {
-		if a.Page != page || a.Kind != annot.Text {
+		if a.Page != page || a.Kind != annot.Text || (a.ID == s.selected && s.ui.inspector.text.onPage) {
 			continue
 		}
-		st := textStyles(a, z)
 		out = append(out, <box style={{
 			                  Position: "absolute",
 			                  Left:     properties.Left(edge(a.Points[0].X * z)), Top: properties.Top(edge(a.Points[0].Y * z)),
 		                  }}>
-			                  <text style={st}>{a.Text}</text>
+			                  <styledText a={a} z={z} preview={false} />
 		                  </box>)
 	}
 	return out
@@ -60,4 +59,26 @@ func textStyles(a annot.Annotation, z float64) giode.Styles {
 		st.TextDecoration = "line-through"
 	}
 	return st
+}
+
+// The editor uses Giode's typing face. The preview and the page use the
+// selected PDF font, including imported faces.
+func styledText(a annot.Annotation, z float64, preview bool) giode.Element {
+	st := textStyles(a, z)
+	st.FontWeight = "normal"
+	st.FontStyle = "normal"
+	st.TextDecoration = "none"
+	var spans []giode.RichTextSpan
+	for _, part := range a.TextSpans() {
+		run := a
+		run.Format = part.Style.Format(a.Format.Family)
+		run.Color = part.Style.Color
+		spans = append(spans, <span style={textStyles(run, z)}>{part.Text}</span>)
+	}
+
+	if preview {
+		st.MaxLines = 2
+		st.TextOverflow = giode.TextOverflowEllipsis
+	}
+	return <richText style={st}>{...spans}</richText>
 }

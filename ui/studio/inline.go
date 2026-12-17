@@ -1,8 +1,10 @@
 package studio
 
 import (
+	"slices"
+
 	"github.com/xmhrnx/giode/v2"
-	"github.com/xmhrnx/giode/v2/ui/components/input"
+	"github.com/xmhrnx/giode/v2/ui/richdoc"
 
 	"gopdf/internal/annot"
 	"gopdf/internal/editor"
@@ -15,12 +17,12 @@ type inlineEdit struct {
 	run             pdf.TextRun
 	draft, original annot.Annotation
 	matched         bool
-	field           *input.Input
+	field           *richField
 	apply, cancel   *giode.ButtonElement
 }
 
 func (e *inlineEdit) changed() bool {
-	return e != nil && (e.original.Text != e.draft.Text || e.original.Format != e.draft.Format || e.original.Color != e.draft.Color || e.original.FontSize != e.draft.FontSize)
+	return e != nil && (!slices.Equal(e.original.Spans, e.draft.Spans) || e.original.Text != e.draft.Text || e.original.Format != e.draft.Format || e.original.Color != e.draft.Color || e.original.FontSize != e.draft.FontSize)
 }
 
 func (d *openDoc) dirty() bool { return d.session.Dirty() || d.edit.changed() }
@@ -132,12 +134,12 @@ func (s *Studio) selectPDFText(page int, from, to geom.Point) bool {
 	s.view.inspector = true
 	e := newInlineEdit(s, *r, page)
 	s.docs[s.active].edit = e
-	e.field.SetText(r.Text)
+	e.field.SetDoc(richDocument(e.draft))
 	e.field.Focus()
 	if from == to {
-		e.field.SelectAll()
+		selectText(e.field, richdoc.Selection{Head: e.field.Doc().End()})
 	} else {
-		e.field.SetSelection(r.Caret(from.X), r.Caret(to.X))
+		selectText(e.field, richdoc.Selection{Anchor: richdoc.Pos{Offset: r.Caret(from.X)}, Head: richdoc.Pos{Offset: r.Caret(to.X)}})
 	}
 	return true
 }

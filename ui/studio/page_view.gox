@@ -30,7 +30,7 @@ func newPageView(s *Studio, page int) *pageView {
 		           content={pv.content}
 		           label={fmt.Sprintf("Page %d", page+1)}
 		           focusable={false}
-		           onClick={func(e giode.ClickEvent) { s.clickPage(page, pv.point(e.PositionDp.X, e.PositionDp.Y)) }}
+		           onClick={func(e giode.ClickEvent) { s.clickPage(page, pv.point(e.PositionDp.X, e.PositionDp.Y), e.Clicks) }}
 		           onDragStart={func(e giode.DragEvent) { s.startGesture(page, pv.point(e.PositionDp.X, e.PositionDp.Y)) }}
 		           onDragMove={func(e giode.DragEvent) { s.moveGesture(page, pv.point(e.PositionDp.X, e.PositionDp.Y)) }}
 		           onDragEnd={func(e giode.DragEvent) { s.endGesture(e.Cancelled) }}
@@ -51,8 +51,17 @@ func (pv *pageView) View() giode.Element {
 		z := pv.s.effectiveZoom()
 		return <box>
 			       {pv.press}
-			       <e.overlay s={pv.s} z={z} />
+			       <e.field.overlay s={pv.s} a={e.draft} z={z} originalWidth={e.run.Bounds.Dx()} baseSize={e.original.FontSize} />
 		       </box>
+	}
+	if t := pv.s.ui.inspector.text; t.onPage {
+		if a, ok := pv.s.selectedAnnot(); ok && a.Page == pv.page {
+			z := pv.s.effectiveZoom()
+			return <box>
+				       {pv.press}
+				       <t.field.overlay s={pv.s} a={a} z={z} originalWidth={0} baseSize={16} />
+			       </box>
+		}
 	}
 	return pv.press
 }

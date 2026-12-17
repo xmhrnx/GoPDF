@@ -31,7 +31,7 @@ func (s *Studio) cursor() giode.Cursor {
 }
 
 // clickPage handles a click (no drag) at p on page.
-func (s *Studio) clickPage(page int, p geom.Point) {
+func (s *Studio) clickPage(page int, p geom.Point, clicks int) {
 	if s.inline().changed() {
 		s.applyInline(nil)
 		return
@@ -43,8 +43,17 @@ func (s *Studio) clickPage(page int, p geom.Point) {
 	if !s.canEdit() {
 		return
 	}
-	if (s.tool == ToolSelect || s.tool.Kind() == annot.Text) && s.selectPDFText(page, p, p) {
-		return
+	if s.tool == ToolSelect || s.tool.Kind() == annot.Text {
+		if a, ok := s.doc.Annotation(s.hitTest(page, p)); ok && a.Kind == annot.Text && (clicks >= 2 || s.tool.Kind() == annot.Text) {
+			s.tool = ToolSelect
+			s.selectAnnotation(a.ID)
+			s.view.inspector = true
+			s.ui.inspector.editText()
+			return
+		}
+		if s.selectPDFText(page, p, p) {
+			return
+		}
 	}
 	switch {
 	case s.tool == ToolSelect:

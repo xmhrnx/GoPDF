@@ -20,6 +20,7 @@ type Annotation struct {
 	Opacity  float64 // 0 < Opacity <= 1
 	Points   []geom.Point
 	Text     string
+	Spans    []TextSpan // only populated when text contains more than one style
 	Format   typeface.Format
 	FontSize float64
 	Filled   bool
@@ -43,6 +44,7 @@ type Seal struct {
 
 // Clone returns a deep copy of a.
 func (a Annotation) Clone() Annotation {
+	a.Spans = append([]TextSpan(nil), a.Spans...)
 	a.Points = append([]geom.Point(nil), a.Points...)
 	a.Strokes = clonePaths(a.Strokes)
 	a.Fills = clonePaths(a.Fills)
@@ -90,9 +92,13 @@ func (a Annotation) Bounds() geom.Rect {
 
 func (a Annotation) textBounds() geom.Rect {
 	w := a.FontSize * .52
-	lines := a.Lines()
-	for _, l := range lines {
-		w = max(w, a.Format.Width(l, a.FontSize))
+	lines := a.TextLines()
+	for _, line := range lines {
+		var width float64
+		for _, span := range line {
+			width += span.Style.Format(a.Format.Family).Width(span.Text, a.FontSize)
+		}
+		w = max(w, width)
 	}
 	h := float64(len(lines)) * a.LineHeight()
 	o := a.Points[0]

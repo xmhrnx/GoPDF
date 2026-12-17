@@ -7,6 +7,13 @@ import (
 // current returns the style values shown: the selection's or the tool's.
 func (st *styleSection) current() annot.Style {
 	if a, ok := st.s.styledAnnot(); ok {
+		if f := st.s.richField(); f != nil {
+			a.Format.Bold = f.HasMark(formatMarks[0])
+			a.Format.Italic = f.HasMark(formatMarks[1])
+			a.Format.Underline = f.HasMark(formatMarks[2])
+			a.Format.Strike = f.HasMark(formatMarks[3])
+			a.Color = spanStyle(f.State().Marks(), a.Color).Color
+		}
 		w := a.Width
 		if a.Kind == annot.Marker {
 			w = a.Width / 5

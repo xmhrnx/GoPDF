@@ -8,10 +8,9 @@ import (
 
 	"gopdf/internal/annot"
 	"gopdf/internal/geom"
-	"gopdf/internal/typeface"
 )
 
-// TextRun is a single line fragment with uniform typography in page space.
+// TextRun is a single line fragment with a common size and family in page space.
 type TextRun struct {
 	Text, Font     string
 	Size, Baseline float64
@@ -19,6 +18,8 @@ type TextRun struct {
 	Bounds         geom.Rect
 	Horizontal     bool
 	centers        []float64
+	spans          []annot.TextSpan
+	bold           bool
 }
 
 type xmlFont struct {
@@ -29,6 +30,7 @@ type xmlFont struct {
 		Quad  string  `xml:"quad,attr"`
 		Y     float64 `xml:"y,attr"`
 		Color string  `xml:"color,attr"`
+		Flags int     `xml:"flags,attr"`
 	} `xml:"char"`
 }
 
@@ -46,8 +48,9 @@ func TextRuns(data []byte, page int) ([]TextRun, error) {
 	if err := xml.Unmarshal(raw, &doc); err != nil {
 		return nil, err
 	}
-	var runs []TextRun
+	var result []TextRun
 	for _, line := range doc.Lines {
+		var runs []TextRun
 		for _, f := range line.Fonts {
 			var run *TextRun
 			var text strings.Builder
@@ -68,12 +71,14 @@ func TextRuns(data []byte, page int) ([]TextRun, error) {
 					}
 				}
 				color, _ := annot.ParseHex(c.Color)
-				if run == nil || run.Color != color || run.Horizontal && (math.Abs(run.Baseline-c.Y) > .1*f.Size || bounds.Min.X-run.Bounds.Max.X > f.Size) {
+				// MuPDF flags synthetic bold as bold or fill plus stroke.
+				bold := c.Flags&8 != 0 || c.Flags&48 == 48
+				if run == nil || run.bold != bold || run.Color != color || run.Horizontal && (math.Abs(run.Baseline-c.Y) > .1*f.Size || bounds.Min.X-run.Bounds.Max.X > f.Size) {
 					if run != nil {
 						run.Text = text.String()
 						text.Reset()
 					}
-					runs = append(runs, TextRun{Font: f.Name, Size: f.Size, Baseline: c.Y, Color: color, Bounds: bounds, Horizontal: line.Dir == "1 0"})
+					runs = append(runs, TextRun{bold: bold, Font: f.Name, Size: f.Size, Baseline: c.Y, Color: color, Bounds: bounds, Horizontal: line.Dir == "1 0"})
 					run = &runs[len(runs)-1]
 				}
 				run.Bounds = run.Bounds.Union(bounds)
@@ -86,8 +91,9 @@ func TextRuns(data []byte, page int) ([]TextRun, error) {
 				run.Text = text.String()
 			}
 		}
+		result = append(result, joinLine(runs)...)
 	}
-	return runs, nil
+	return result, nil
 }
 
 func HitText(runs []TextRun, p geom.Point) *TextRun {
@@ -115,12 +121,12 @@ func (r TextRun) Caret(x float64) int {
 }
 
 func (r TextRun) Draft(page int) (annot.Annotation, bool) {
-	format, matched := typeface.Match(r.Font)
-	if !matched {
-		format.Family = r.Font + " (PDF)"
-	}
+	format, matched := r.format()
 	a := annot.New(0, page, annot.Text, geom.Point{X: r.Bounds.Min.X}, annot.Style{Format: format, Color: r.Color, FontSize: r.Size})
 	a.Text = r.Text
+	if len(r.spans) > 0 {
+		a.SetTextSpans(r.spans)
+	}
 	r.Align(&a)
 	return a, matched
 }

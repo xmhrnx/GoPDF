@@ -49,11 +49,13 @@ func prepareFonts(ctx *model.Context, list []annot.Annotation) (map[typeface.For
 		if a.Kind != annot.Text {
 			continue
 		}
-		k := fontKey(a)
-		if texts[k] == nil {
-			texts[k] = new(strings.Builder)
+		for _, span := range a.TextSpans() {
+			k := fontKey(a, span)
+			if texts[k] == nil {
+				texts[k] = new(strings.Builder)
+			}
+			texts[k].WriteString(span.Text)
 		}
-		texts[k].WriteString(a.Text)
 	}
 	fonts := map[typeface.Format]textFont{}
 	for k, b := range texts {
@@ -66,8 +68,8 @@ func prepareFonts(ctx *model.Context, list []annot.Annotation) (map[typeface.For
 	return fonts, nil
 }
 
-func fontKey(a annot.Annotation) typeface.Format {
-	k := a.Format
+func fontKey(a annot.Annotation, span annot.TextSpan) typeface.Format {
+	k := span.Style.Format(a.Format.Family)
 	k.Strike, k.Underline = false, false
 	return k
 }

@@ -13,6 +13,7 @@ import (
 	xfont "golang.org/x/image/font"
 	"golang.org/x/image/font/sfnt"
 	"golang.org/x/image/math/fixed"
+	"golang.org/x/text/encoding/charmap"
 )
 
 type Format struct {
@@ -157,8 +158,13 @@ func (face *Face) Glyph(r rune) (sfnt.GlyphIndex, int, error) {
 
 func (f Format) Width(line string, size float64) float64 {
 	if name := f.Standard(); name != "" {
-		if w, err := font.TextWidthFloat(context.Background(), line, name, size); err == nil {
-			return w
+		// pdfcpu measures core fonts by single-byte WinAnsi codes.
+		if encoded, err := charmap.Windows1252.NewEncoder().String(line); err == nil {
+			if w, err := font.TextWidthFloat(context.Background(), encoded, name, size); err == nil {
+				return w
+			}
+		} else {
+			f.Family = "Go"
 		}
 	}
 	face := f.Resolve()
