@@ -50,8 +50,8 @@ github.com/srwiley/rasterx v0.0.0-20261128054241-78f2104be592 h1:pd3VnNYlvepO3o7
 github.com/srwiley/rasterx v0.0.0-20261128054241-78f2104be592/go.mod h1:nXTWP6+gD5+LUJ8krVhhoeHjvHTutPxMYl5SvkcnJNE=
 github.com/xdg-go/stringprep v1.0.5 h1:Rgri1XSzcg780jOCTQNt/SwPb1ALPZe68IUWLhZec4E=
 github.com/xdg-go/stringprep v1.0.5/go.mod h1:t7YwVsmDQ/llDjuHE8Ycab7qf5RyUIcclD3D5T7dnU0=
-github.com/xmhrnx/giode/autoupdate v0.0.0-20261222103513-89cf79e36fe4 h1:5L13/URgqnqt3DUYffdujWas+XCtX06qXbCyla8cfOQ=
-github.com/xmhrnx/giode/autoupdate v0.0.0-20261222103513-89cf79e36fe4/go.mod h1:46yxfz8iuWjEBjSQmcAesZ0daehd9GUojoNSdgZrI+o=
+github.com/xmhrnx/giode/autoupdate v0.0.0-20261222191039-7c8752d5f83e h1:4xLmXc4GPV4L3+HgQ6gUncWXXAtLoFUldduWzKXfHO4=
+github.com/xmhrnx/giode/autoupdate v0.0.0-20261222191039-7c8752d5f83e/go.mod h1:46yxfz8iuWjEBjSQmcAesZ0daehd9GUojoNSdgZrI+o=
 github.com/xmhrnx/giode/v2 v2.0.23-alpha.1 h1:CjAanbj0J5ouKpkijFhER3aTnn0M8W0VUYTOqyfpGdg=
 github.com/xmhrnx/giode/v2 v2.0.23-alpha.1/go.mod h1:ypAcyzJ2Bb/AkjqOfyZjdSbDbg6I47t0Zao68mxnQ5A=
 github.com/yuin/goldmark v1.8.7 h1:XT/tNqCIbabh0ln675w4x3dv04kQBKi8NwYqi9IJaxI=

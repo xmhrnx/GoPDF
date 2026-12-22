@@ -7,7 +7,7 @@ require (
 	github.com/digitorus/pdfsign v1.0.0
 	github.com/gen2brain/go-fitz v1.28.3
 	github.com/pdfcpu/pdfcpu v0.16.4
-	github.com/xmhrnx/giode/autoupdate v0.0.0-20261222103513-89cf79e36fe4
+	github.com/xmhrnx/giode/autoupdate v0.0.0-20261222191039-7c8752d5f83e
 	github.com/xmhrnx/giode/v2 v2.0.23-alpha.1
 	golang.org/x/image v0.49.0
 	golang.org/x/text v0.45.0
