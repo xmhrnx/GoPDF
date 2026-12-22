@@ -29,13 +29,12 @@ ITSAppUsesNonExemptEncryption = false
 # The Mac App Store build (giode build mas). The release workflow writes
 # the profile from the MACOS_PROFILE_BASE64 secret and points
 # $GIODE_MACOS_STORE_PROFILE at it; keep the file out of git.
-# GoPDF never uses the network: it only needs the files the user opens,
-# drops on the window or saves through the save panel, and the folder
-# Split writes its parts to. Its settings, signatures and digital IDs live
-# in the app's container.
+# The sandbox needs outbound HTTPS for release metadata. PDF contents,
+# signatures and digital IDs stay on the device.
+
 [macos.store]
 profile = "store.provisionprofile"
-entitlements = ["files.user-selected.read-write"]
+entitlements = ["files.user-selected.read-write", "network.client"]
 
 [privacy]                         # PrivacyInfo.xcprivacy for the Mac App Store
 tracking = false                  # no analytics, no ads, nothing sent anywhere: no [[privacy.collected]]

@@ -7,6 +7,7 @@ require (
 	github.com/digitorus/pdfsign v1.0.0
 	github.com/gen2brain/go-fitz v1.28.3
 	github.com/pdfcpu/pdfcpu v0.16.4
+	github.com/xmhrnx/giode/autoupdate v0.0.0-20261222103513-89cf79e36fe4
 	github.com/xmhrnx/giode/v2 v2.0.23-alpha.1
 	golang.org/x/image v0.49.0
 	golang.org/x/text v0.45.0
@@ -24,6 +25,7 @@ require (
 	github.com/digitorus/pkcs7 v0.0.0-20261207145846-7cfcfa4eef35 // indirect
 	github.com/digitorus/timestamp v0.0.0-20260914073129-b4b58b92aa51 // indirect
 	github.com/ebitengine/purego v0.11.3 // indirect
+	github.com/esiqveland/notify v0.11.0 // indirect
 	github.com/go-text/typesetting v0.3.5 // indirect
 	github.com/godbus/dbus/v5 v5.2.4 // indirect
 	github.com/hhrutter/tiff v1.0.8 // indirect
@@ -35,6 +37,7 @@ require (
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/crypto v0.61.0 // indirect
 	golang.org/x/exp/shiny v0.0.0-20261211212107-2c960c75c82f // indirect
+	golang.org/x/mod v0.43.0 // indirect
 	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
 )

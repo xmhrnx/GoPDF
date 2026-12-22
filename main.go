@@ -3,6 +3,7 @@ package main
 
 import (
 	"bytes"
+	"gopdf/internal/selfupdate"
 	"image"
 	"image/png"
 	"log"
@@ -69,6 +70,7 @@ func main() {
 		MCPOptions: giode.MCPOptions{Name: "GoPDF"},
 	})
 	app.Attach(win)
+	defer selfupdate.Config().Start().Stop()
 	if err := win.Run(app.View); err != nil {
 		log.Fatal(err)
 	}

@@ -63,9 +63,9 @@ no secret: the Microsoft Store signs it.
 4. Add the secrets above, then publish a release. The release gets
    `GoPDF-<version>.pkg`; upload it with the Transporter app.
 5. In App Store Connect, fill in the listing (see "Store listing" below):
-   - **App Privacy:** "Data Not Collected". GoPDF makes no network
-     connections. The build's privacy manifest says the same
-     (`[privacy] tracking = false`, nothing collected).
+   - **App Privacy** — Review the HTTPS request to GitHub for release metadata.
+     No PDF contents or signing material are included.
+
    - **Privacy policy URL:** https://xmhrnx.github.io/GoPDF/#privacy
    - **Category:** Productivity (already set in the build).
    - **Age rating:** 4+: no objectionable content of its own, no web access,
@@ -75,9 +75,8 @@ no secret: the Microsoft Store signs it.
      standard algorithms from Go's standard library: AES-256 when the user
      password-protects a PDF, and RSA/SHA-256 for digital signatures.
 
-**The App Sandbox limits GoPDF in the store version.** The build has only the
-`files.user-selected.read-write` entitlement (no network, which GoPDF never
-uses):
+The Mac App Store build uses the user-selected file and network client
+entitlements. It checks release metadata and leaves installation to the store.
 
 - **Files:** GoPDF can open the files the user picks in the open panel, drops
   on the window or opens from Finder, save them in place, and write wherever
@@ -153,7 +152,7 @@ pdf,editor,annotate,sign,signature,digital signature,merge,split,highlight,water
 > a .txt file. Undo and redo, light and dark themes, and keyboard shortcuts
 > for everything.
 >
-> Private by design: GoPDF never connects to the internet. Your documents,
+> GoPDF checks GitHub for releases. Your documents,
 > signatures and digital IDs stay on your computer.
 
 **Category:** Productivity (Mac App Store), Productivity (Microsoft Store).
