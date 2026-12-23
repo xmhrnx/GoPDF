@@ -1,0 +1,26 @@
+package studio
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/dialog"
+	"gopdf/internal/selfupdate"
+	"gopdf/ui/components/controls"
+	"gopdf/ui/components/dialogs"
+)
+
+type settingsDialog struct {
+	open   bool
+	close  *giode.ButtonElement
+	dialog *dialog.Dialog
+}
+
+func newSettingsDialog() *settingsDialog {
+	d := &settingsDialog{}
+	d.close = <controls.NewPrimaryButton label="Done" onClick={func() { d.open = false }} />
+	d.dialog = <dialogs.NewDialog open={&d.open} content={d.content} />
+	return d
+}
+
+func (d *settingsDialog) content() giode.Element {
+	return <dialogs.DialogFrame icon="info" title="Settings" subtitle="GoPDF" body={selfupdate.Updates.Panel()}>{d.close}</dialogs.DialogFrame>
+}

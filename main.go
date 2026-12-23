@@ -70,8 +70,7 @@ func main() {
 		MCPOptions: giode.MCPOptions{Name: "GoPDF"},
 	})
 	app.Attach(win)
-	defer selfupdate.Config().Start().Stop()
-	if err := win.Run(app.View); err != nil {
+	if err := selfupdate.Updates.Run(win, app.View); err != nil {
 		log.Fatal(err)
 	}
 }

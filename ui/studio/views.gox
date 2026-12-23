@@ -36,6 +36,7 @@ func (v *views) root() giode.Element {
 		       {v.security.dialog}
 		       {v.extract.dialog}
 		       {v.split.dialog}
+		       {v.settings.dialog}
 		       {v.shortcuts.dialog}
 		       {v.signer.dialog}
 		       {v.digitalIDs.dialog}

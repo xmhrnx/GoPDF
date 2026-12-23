@@ -28,6 +28,7 @@ type views struct {
 	extract     *extractDialog
 	split       *splitDialog
 	shortcuts   *shortcutsDialog
+	settings    *settingsDialog
 	signer      *signatureDialog
 
 	confirm    *confirmDialog
@@ -61,6 +62,7 @@ func newViews(s *Studio) *views {
 	v.security = <newSecurityDialog props={s} />
 	v.extract = <newExtractDialog props={s} />
 	v.split = <newSplitDialog props={s} />
+	v.settings = <newSettingsDialog />
 	v.shortcuts = <newShortcutsDialog props={s} />
 	v.signer = <newSignatureDialog props={s} />
 	v.confirm = <newConfirmDialog />

@@ -27,7 +27,7 @@ func (v *views) editingText() bool {
 
 func (v *views) dialogOpen() bool {
 	return v.password.open || v.unsaved.open || v.properties.open || v.watermark.open ||
-		v.pageNumbers.open || v.security.open || v.extract.open || v.split.open || v.shortcuts.open || v.signer.open ||
+		v.pageNumbers.open || v.security.open || v.extract.open || v.split.open || v.settings.open || v.shortcuts.open || v.signer.open ||
 		v.confirm.open || v.unlockID.open || v.digitalIDs.open || v.sigDetails.open
 }
 
