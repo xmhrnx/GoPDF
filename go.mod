@@ -7,8 +7,8 @@ require (
 	github.com/digitorus/pdfsign v1.0.0
 	github.com/gen2brain/go-fitz v1.28.3
 	github.com/pdfcpu/pdfcpu v0.16.4
-	github.com/xmhrnx/giode/autoupdate v0.0.0-20261223095212-03ffe4796b3d
-	github.com/xmhrnx/giode/autoupdate/controls v0.0.0-20261223100111-da501afec5fa
+	github.com/xmhrnx/giode/autoupdate v0.0.0-20261224221919-4a6220df63a5
+	github.com/xmhrnx/giode/autoupdate/controls v0.0.0-20261224222026-39c5c9ea667e
 	github.com/xmhrnx/giode/v2 v2.0.23-alpha.1
 	golang.org/x/image v0.49.0
 	golang.org/x/text v0.45.0
@@ -21,12 +21,14 @@ require (
 	gioui.org v0.10.2 // indirect
 	gioui.org/shader v1.0.9 // indirect
 	gioui.org/x v0.10.2 // indirect
+	git.sr.ht/~jackmordaunt/go-toast v1.0.0 // indirect
 	git.wow.st/gmp/jni v0.0.0-20260821030830-2b2c1e0034f1 // indirect
 	github.com/clipperhouse/uax29/v2 v2.7.0 // indirect
 	github.com/digitorus/pkcs7 v0.0.0-20261207145846-7cfcfa4eef35 // indirect
 	github.com/digitorus/timestamp v0.0.0-20260914073129-b4b58b92aa51 // indirect
 	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/esiqveland/notify v0.11.0 // indirect
+	github.com/go-ole/go-ole v1.2.6 // indirect
 	github.com/go-text/typesetting v0.3.5 // indirect
 	github.com/godbus/dbus/v5 v5.2.4 // indirect
 	github.com/hhrutter/tiff v1.0.8 // indirect
